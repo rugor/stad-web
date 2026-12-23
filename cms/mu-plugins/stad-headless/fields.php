@@ -41,7 +41,7 @@ add_action('acf/include_fields', function () {
 		'fields' => [
 			['key' => 'field_stad_support_links', 'name' => 'support_links', 'label' => 'Links', 'type' => 'repeater',
 				'layout' => 'block', 'button_label' => 'Add link',
-				'instructions' => 'Each link shows as a card under the page text: donate, petition, contact …',
+				'instructions' => 'Each link shows as a card under the page text: petition, contact, social media …',
 				'sub_fields' => [
 					['key' => 'field_stad_link_label', 'name' => 'label', 'label' => 'Title', 'type' => 'text', 'required' => 1],
 					['key' => 'field_stad_link_url', 'name' => 'url', 'label' => 'Link', 'type' => 'url', 'required' => 1],

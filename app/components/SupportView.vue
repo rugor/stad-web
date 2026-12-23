@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Support (pages/support.vue and /preview/): the page's text, then one card per link from the
-// Support page's "Support links" (donate, petition, contact …).
+// Support page's "Support links" (petition, contact …).
 import { ArrowUpRight } from 'lucide-vue-next'
 import type { PageDetail } from '#shared/types/wp'
 
