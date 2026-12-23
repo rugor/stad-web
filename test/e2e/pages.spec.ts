@@ -4,7 +4,7 @@ test('home: name, link to Support, page title', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Stadacona Tenants Collective')
   await expect(page.locator('h1')).toHaveText(/Stadacona Tenants Collective/i)
-  await expect(page.getByRole('main').getByRole('link', { name: 'How to support' })).toHaveAttribute('href', '/support/')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Sign petition' })).toHaveAttribute('href', '/support/')
 })
 
 test('posts: a card opens its post; the post links back to the list', async ({ page }) => {

@@ -20,7 +20,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
               <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }} <ArrowRight /></NuxtLink>
             </Button>
             <Button as-child variant="white" size="xl">
-              <NuxtLink to="/support/">How to support</NuxtLink>
+              <NuxtLink to="/support/">Sign petition</NuxtLink>
             </Button>
           </div>
         </div>
