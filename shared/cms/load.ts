@@ -117,7 +117,10 @@ const postPath = (slug: string) => `/posts/${slug}/`
 export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
   const title = decodeEntities(p.title.rendered)
   const html = contentHtml(p.content?.rendered, cmsUrl, lk)
-  const image = p.featured_image ? toImg(lk.media.get(p.featured_image.id), cmsUrl, title) : null
+  const media = p.featured_image ? lk.media.get(p.featured_image.id) : undefined
+  const image = toImg(media, cmsUrl, media?.alt_text || title)
+  // WordPress wraps captions in one <p>; keep the inner HTML (links, emphasis) for a <figcaption>.
+  const imageCaptionHtml = mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
   // WordPress's automatic excerpt ends with "[…]"; a written one is used as it is.
   const excerpt = toPlainText(p.excerpt?.rendered ?? '').replace(/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/, '…') || describe(html, 200)
   const categories = (p.categories ?? []).map((id) => lk.categories.get(id)).filter((c): c is Category => !!c)
@@ -130,6 +133,7 @@ export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
     categories,
     excerpt,
     image,
+    imageCaptionHtml,
     contentHtml: html,
     seo: yoastSeo({ title, description: describe(excerpt || html) || title, image: image?.src ?? null }, p.yoast_head_json, p.seo_noindex, postPath(p.slug), cmsUrl),
     older: null,

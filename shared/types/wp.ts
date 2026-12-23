@@ -157,6 +157,8 @@ export interface PostSummary {
 }
 
 export interface PostDetail extends PostSummary {
+  /** The featured image's caption from the Media Library (with its photo credit), HTML. */
+  imageCaptionHtml: string
   contentHtml: string
   seo: Seo
   /** Links at the foot of a post (null at either end). */

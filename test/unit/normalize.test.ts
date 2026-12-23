@@ -105,3 +105,14 @@ describe('siteSettings', () => {
     expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
   })
 })
+
+describe('postDetail', () => {
+  it('keeps the featured image caption (photo credit) and its alt text', async () => {
+    const { postDetail } = await import('../../shared/cms/load')
+    const media = { id: 18, source_url: 'https://stadcms.tryl.es/wp-content/uploads/a.jpg', alt_text: 'Holly Lodge', mime_type: 'image/jpeg', caption: { rendered: '<p>Tenants of Holly Lodge. Photo: Ben Nelms/CBC</p>\n' }, media_details: { width: 1024, height: 576 } }
+    const post = { id: 17, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: '', width: 0, height: 0, alt: '' } }
+    const d = postDetail(post, CMS, { media: new Map([[18, media]]), categories: new Map() })
+    expect(d.imageCaptionHtml).toBe('Tenants of Holly Lodge. Photo: Ben Nelms/CBC')
+    expect(d.image?.alt).toBe('Holly Lodge')
+  })
+})
