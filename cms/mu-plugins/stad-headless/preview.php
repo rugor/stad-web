@@ -44,7 +44,10 @@ add_filter('preview_post_link', fn($link, $post) => stad_hl_preview_link($post) 
 // not to a preview URL. Every such request is logged (no cookie values) so a failure can be
 // diagnosed. (Found on jamesnizam.com 2026-11-17 and caseywei.com 2026-11-22.)
 add_action('template_redirect', function () {
-	$id = absint($_GET['preview_id'] ?? $_GET['p'] ?? $_GET['page_id'] ?? 0) ?: get_queried_object_id();
+	// Only a queried *post* counts: on ?author=N the queried object is a user, whose ID would
+	// otherwise be read as a post ID (and send visitors to the login page).
+	$id = absint($_GET['preview_id'] ?? $_GET['p'] ?? $_GET['page_id'] ?? 0)
+		?: (get_queried_object() instanceof WP_Post ? get_queried_object_id() : 0);
 	$post = $id ? get_post($id) : null;
 	$unpublished = $post && in_array($post->post_type, STAD_HL_PREVIEW_TYPES, true) && $post->post_status !== 'publish';
 	if (empty($_GET['preview']) && !$unpublished) return;
