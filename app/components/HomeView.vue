@@ -19,7 +19,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
               <a v-if="page.cta.external" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }} <ArrowRight /></a>
               <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }} <ArrowRight /></NuxtLink>
             </Button>
-            <Button as-child size="lg" variant="outline" class="border-ink bg-transparent text-ink hover:bg-ink/10 hover:text-ink">
+            <Button as-child size="lg" variant="outline" class="border-ink bg-white text-ink hover:bg-glass hover:text-ink">
               <NuxtLink to="/support/">How to support</NuxtLink>
             </Button>
           </div>
