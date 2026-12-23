@@ -2,7 +2,7 @@
 // Used at build time by pages (via app/composables/useContent.ts). Every loader is memoized
 // per process, so a full static build makes a handful of requests instead of hundreds.
 
-import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
+import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
 import { addContentPlaceholders, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
@@ -201,3 +201,27 @@ export async function loadPage(cmsUrl: string, slug: string): Promise<PageDetail
   const p = (await rawPages(cmsUrl)).find((x) => x.slug === slug)
   return p ? pageDetail(p, cmsUrl, await buildLookups(cmsUrl)) : null
 }
+
+// ---------- site settings ----------
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
+}
+
+/** Site settings (footer, phone menu). A missing value gets its default. */
+export function siteSettings(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
+  const ig = raw?.instagram
+  const url = typeof ig?.url === 'string' && /^https?:\/\//.test(ig.url.trim()) ? ig.url.trim() : DEFAULT_SETTINGS.instagram.url
+  const label = typeof ig?.label === 'string' && ig.label.trim() ? ig.label.trim() : DEFAULT_SETTINGS.instagram.label
+  return { instagram: { label, url } }
+}
+
+/** Defaults only while the CMS has no settings route yet (404); any other failure fails the build. */
+export const loadSettings = (cmsUrl: string) =>
+  once(`settings:${cmsUrl}`, async () => {
+    const raw = await $fetch<Partial<SiteSettings>>(`${cmsUrl.replace(/\/$/, '')}/wp-json/stad/v1/settings`).catch((e: { statusCode?: number }) => {
+      if (e?.statusCode === 404) return null
+      throw e
+    })
+    return siteSettings(raw)
+  })

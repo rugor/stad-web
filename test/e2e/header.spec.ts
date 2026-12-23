@@ -49,3 +49,18 @@ test('logo goes home', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('h1')).toHaveText(/Stadacona Tenants Collective/i)
 })
+
+test('Instagram in the footer opens in a new tab', async ({ page }) => {
+  await page.goto('/')
+  const ig = page.locator('footer').getByRole('link', { name: /on Instagram/ })
+  await expect(ig).toHaveAttribute('href', /^https:\/\/(www\.)?instagram\.com\//)
+  await expect(ig).toHaveAttribute('target', '_blank')
+  await expect(ig.locator('svg')).toBeVisible()
+})
+
+test('phone: Instagram is in the menu', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone menu')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.locator('#mobile-nav').getByRole('link', { name: /on Instagram/ })).toHaveAttribute('target', '_blank')
+})

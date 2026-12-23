@@ -59,6 +59,7 @@ const year = new Date().getFullYear()
           </NuxtLink>
         </li>
       </ul>
+      <InstagramLink class="mt-10 text-sm text-white/80 hover:text-white" />
     </nav>
 
     <SiteHeader :offset="offset" :menu-open="open" @toggle="setOpen(!open)" />
@@ -68,8 +69,9 @@ const year = new Date().getFullYear()
         <slot />
       </main>
       <footer class="bg-ink text-white">
-        <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between md:px-8">
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p class="font-display tracking-wide">Stadacona Tenants Collective</p>
+          <InstagramLink class="text-white/80 hover:text-white" />
           <p class="text-white/70">© {{ year }} · <NuxtLink to="/support/" class="underline-offset-4 hover:underline">Support the collective</NuxtLink></p>
         </div>
       </footer>

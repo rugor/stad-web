@@ -34,6 +34,12 @@ const head = (url, init = {}) => fetch(url, { redirect: 'manual', ...init })
   check('posts: permalinks are /posts/<slug>/', posts.every((p) => new URL(p.link).pathname === `/posts/${p.slug}/`), posts[0]?.link ?? 'no posts yet')
 }
 
+{
+  const res = await fetch(`${CMS}/wp-json/stad/v1/settings`)
+  const body = res.ok ? await res.json() : null
+  check('site settings: Instagram link (stad/v1/settings)', /^https:\/\//.test(body?.instagram?.url ?? '') && !!body?.instagram?.label, `${res.status} ${body?.instagram?.label ?? ''}`)
+}
+
 // ---------- behaviour ----------
 {
   const res = await head(`${CMS}/wp-json/wp/v2/pages?per_page=1`)

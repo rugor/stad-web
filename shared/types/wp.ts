@@ -187,6 +187,11 @@ export interface PageDetail {
   seo: Seo
 }
 
+/** stad/v1/settings: things shown on every page (Site settings in WordPress). */
+export interface SiteSettings {
+  instagram: { label: string, url: string }
+}
+
 export interface MenuItem {
   label: string
   /** A site path ("/posts/"). */
