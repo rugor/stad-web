@@ -1,0 +1,51 @@
+import { expect, test } from './fixtures'
+
+test('menu links go to their pages; the current section is marked', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop menu')
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Posts', 'Support'])
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  await nav.getByRole('link', { name: 'Support' }).click()
+  await expect(page).toHaveURL(/\/support\/$/)
+  await expect(nav.getByRole('link', { name: 'Support' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current', 'page')
+})
+
+test('phone: the menu button slides the page aside to show the menu, which closes after choosing a page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone menu')
+  await page.goto('/')
+  const menu = page.locator('#mobile-nav')
+  await expect(menu).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(menu).toBeVisible()
+  await expect(page.locator('#header')).toHaveAttribute('style', /translateX\(calc\(-1 \* var\(--menu-width\)\)\)/)
+  // The whole menu is on screen, uncovered by the page.
+  const box = (await menu.boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1)
+  await menu.getByRole('link', { name: 'Posts' }).click()
+  await expect(page).toHaveURL(/\/posts\/$/)
+  await expect(menu).toBeHidden()
+})
+
+test('phone: Escape and a tap outside close the menu', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone menu')
+  await page.goto('/')
+  const menu = page.locator('#mobile-nav')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(menu).toBeVisible()
+  await page.mouse.click(20, 400)
+  await expect(menu).toBeHidden()
+})
+
+test('logo goes home', async ({ page }) => {
+  await page.goto('/support/')
+  await page.getByRole('link', { name: 'Stadacona Tenants Collective, home' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('h1')).toHaveText(/Stadacona Tenants Collective/i)
+})

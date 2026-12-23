@@ -1,0 +1,50 @@
+# stadcms.tryl.es — managed in rugor/stad-web (cms/root/.htaccess); deployed by deploy-cms.yml.
+# Edits on the server are overwritten. CORS is handled in PHP by the stad-headless plugin
+# (no blanket Access-Control-Allow-Origin).
+
+AddType image/svg+xml svg svgz
+AddType font/woff2 .woff2
+
+# Pages, admin and API are noindex (sent by PHP). Static files outside uploads get it here too;
+# uploads stay indexable so images can appear in search.
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} !~ m#^/wp-content/uploads/#">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </If>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block XML-RPC, config and WordPress's version-revealing files.
+# Plain 403 text (otherwise the 403 page is routed through WordPress and redirected).
+ErrorDocument 403 "Forbidden"
+<FilesMatch "^(xmlrpc\.php|wp-config\.php|readme\.html|license\.txt)$">
+  Require all denied
+</FilesMatch>
+
+# No directory listings; no PHP execution inside uploads.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^wp-content/uploads/.*\.(php|phtml|phar)$ - [F,NC]
+</IfModule>
+
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# BEGIN WordPress
+# The directives (lines) between "BEGIN WordPress" and "END WordPress" are
+# dynamically generated, and should only be modified via WordPress filters.
+# Any changes to the directives between these markers will be overwritten.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+
+# END WordPress

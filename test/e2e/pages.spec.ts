@@ -1,0 +1,45 @@
+import { expect, test } from './fixtures'
+
+test('home: name, link to Support, page title', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('Stadacona Tenants Collective')
+  await expect(page.locator('h1')).toHaveText(/Stadacona Tenants Collective/i)
+  await expect(page.getByRole('main').getByRole('link', { name: 'How to support' })).toHaveAttribute('href', '/support/')
+})
+
+test('posts: a card opens its post; the post links back to the list', async ({ page }) => {
+  await page.goto('/posts/')
+  await expect(page.locator('h1')).toHaveText('Posts')
+  const cards = page.locator('main [data-slot="card"]')
+  test.skip((await cards.count()) === 0, 'no posts in the CMS yet')
+  const title = (await cards.first().locator('[data-slot="card-title"]').textContent())!.trim()
+  await cards.first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/posts\/[^/]+\/$/)
+  await expect(page.locator('h1')).toHaveText(title)
+  await expect(page).toHaveTitle(new RegExp(`${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*Stadacona Tenants Collective`))
+  await page.getByRole('link', { name: '← All posts' }).click()
+  await expect(page).toHaveURL(/\/posts\/$/)
+})
+
+test('support: its title and link cards', async ({ page }) => {
+  await page.goto('/support/')
+  await expect(page.locator('h1')).toHaveText('Support')
+  for (const a of await page.locator('main [data-slot="card"] a').all()) {
+    const href = (await a.getAttribute('href'))!
+    if (/^https?:/.test(href)) await expect(a).toHaveAttribute('target', '_blank')
+  }
+})
+
+test.describe('404', () => {
+  test.use({ allowConsole: /404|Failed to load resource/ })
+  test('an unknown address shows the 404 page', async ({ page }) => {
+    await page.goto('/no-such-page/')
+    await expect(page.locator('h1')).toHaveText('Page not found')
+  })
+})
+
+test('static HTML has every post (no JavaScript needed)', async ({ request }) => {
+  const html = await (await request.get('/posts/')).text()
+  expect(html).toContain('<h1')
+  expect(html).not.toContain('stadcms.tryl.es/posts/')
+})

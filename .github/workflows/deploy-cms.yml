@@ -1,0 +1,72 @@
+# Deploys the CMS code (mu-plugin, headless theme, .htaccess, robots.txt, post-sync script)
+# to stadcms.tryl.es. Never touches the static site.
+name: Deploy CMS code
+
+on:
+  push:
+    branches: [main]
+    paths: ['cms/**', '.github/workflows/deploy-cms.yml']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Show what would change without changing anything'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cms
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: PHP syntax check
+        run: find cms -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Set up SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${DEPLOY_PORT:-22}" "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Rsync to stadcms.tryl.es
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          CMS_PATH: ${{ secrets.CMS_PATH }}
+          DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+        run: |
+          set -euo pipefail
+          test -n "$CMS_PATH"
+          SSH="ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22}"
+          R="$DEPLOY_USER@$DEPLOY_HOST:$CMS_PATH"
+          # --delete only inside the folders this repo owns.
+          # The module folder first, then the loader that requires it (else a brief fatal).
+          rsync -rlvz --mkpath --checksum --delete $DRY -e "$SSH" cms/mu-plugins/stad-headless/ "$R/wp-content/mu-plugins/stad-headless/"
+          rsync -rlvz --mkpath --checksum $DRY -e "$SSH" cms/mu-plugins/stad-headless.php "$R/wp-content/mu-plugins/"
+          # Outside the web root.
+          rsync -rlvz --mkpath --checksum $DRY -e "$SSH" cms/scripts/post-sync.sh "$DEPLOY_USER@$DEPLOY_HOST:stad-scripts/"
+          rsync -rlvz --mkpath --checksum --delete $DRY -e "$SSH" cms/theme/ "$R/wp-content/themes/stad-headless/"
+          rsync -rlvz --mkpath --checksum $DRY -e "$SSH" cms/root/.htaccess cms/root/robots.txt "$R/"
+
+      - name: Smoke test
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          set -e
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(code https://stadcms.tryl.es/wp-login.php)" = 200
+          test "$(code 'https://stadcms.tryl.es/wp-json/wp/v2/posts?per_page=1')" = 200
+          test "$(code https://stadcms.tryl.es/xmlrpc.php)" = 403
+          echo "CMS is up."
