@@ -75,7 +75,8 @@ function collect() {
     buttons = []
     return
   }
-  const imgs = [...root.querySelectorAll<HTMLImageElement>('.wp-block-image img')].filter((img) => !img.closest('a'))
+  // The post's featured image, then every image block in the text (in page order).
+  const imgs = [...root.querySelectorAll<HTMLImageElement>('.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
   slides.value = imgs.map((img) => ({
     src: img.getAttribute('src') ?? '',
     srcset: img.getAttribute('srcset'),
@@ -218,7 +219,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* reissue.pub's viewer in Stadacona's colours: the logo's black, white text, orange focus. */
+/* reissue.pub's viewer in Stadacona's colours: the site's cream ground, black text, orange focus. */
 .lightbox {
   box-sizing: border-box;
   width: 100vw;
@@ -228,8 +229,8 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 1rem;
   border: 0;
-  background: var(--stad-ink);
-  color: #fff;
+  background: var(--stad-paper);
+  color: var(--stad-ink);
   font-family: var(--font-sans);
   opacity: 0;
   transition: opacity var(--fade-page) ease;
@@ -301,7 +302,8 @@ onBeforeUnmount(() => {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .lightbox button:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(17 17 17 / 0.08);
+  color: var(--stad-orange);
 }
 .lightbox button:focus-visible {
   outline: 2px solid var(--stad-orange);
@@ -340,6 +342,7 @@ onBeforeUnmount(() => {
   margin: round(down, (100cqh - var(--h)) / 2, 1px) 0 0 round(down, (100cqw - var(--w)) / 2, 1px);
   border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: 0 10px 30px rgb(17 17 17 / 0.15);
   will-change: opacity;
   max-width: none;
 }
@@ -365,7 +368,7 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: rgb(255 255 255 / 0.8);
+  color: var(--muted-foreground);
 }
 .caption.current {
   visibility: visible;

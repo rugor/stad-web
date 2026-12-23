@@ -15,7 +15,7 @@ const POST = {
   title: { rendered: 'Photos from the meeting' },
   content: { rendered: `<p>Intro.</p>${figure(1, '#bd3710', 'First. (Photo: A/CBC)')}<p>Middle.</p>${figure(2, '#111111', 'Second.')}${figure(3, '#e6f1f6', 'Third.')}<p><a href="/x/"><img src="${svg('#999')}" alt="linked" class="wp-image-4"></a></p>` },
   excerpt: { rendered: '' },
-  featured_image: null,
+  featured_image: { id: 9, url: svg('#5c544d', 1200, 800), width: 1200, height: 800, alt: 'The building' },
   fields: {},
 }
 
@@ -29,10 +29,11 @@ const zooms = (page: Page) => page.locator('.post-content button.zoom')
 const viewer = (page: Page) => page.getByRole('dialog', { name: 'Image viewer' })
 
 test.describe('post image viewer', () => {
-  test('body images fill the column and each gets one button (not linked ones)', async ({ page }) => {
+  test('the featured image and the body images each get one button (not linked ones); body images fill the column', async ({ page }) => {
     await openPost(page)
-    await expect(zooms(page)).toHaveCount(3)
-    await expect(zooms(page).nth(1)).toHaveAccessibleName('View image 2 of 3 full screen: Photo 2')
+    await expect(zooms(page)).toHaveCount(4)
+    await expect(zooms(page).first()).toHaveAccessibleName('View image 1 of 4 full screen: The building')
+    await expect(zooms(page).nth(2)).toHaveAccessibleName('View image 3 of 4 full screen: Photo 2')
     const img = page.locator('.post-content figure.wp-block-image img').first()
     const col = (await page.locator('.post-content').boundingBox())!
     expect(Math.abs((await img.boundingBox())!.width - col.width)).toBeLessThan(2)
@@ -41,22 +42,25 @@ test.describe('post image viewer', () => {
 
   test('opens at the clicked image, arrows wrap, Escape closes and returns focus', async ({ page }) => {
     await openPost(page)
-    await zooms(page).nth(1).click()
+    await zooms(page).nth(2).click()
     const v = viewer(page)
     await expect(v).toBeVisible()
-    await expect(v).toContainText('2 of 3')
+    await expect(v).toContainText('3 of 4')
     await expect(v.locator('.caption.current')).toHaveText('Second.')
     await page.keyboard.press('ArrowRight')
-    await expect(v).toContainText('3 of 3')
+    await expect(v).toContainText('4 of 4')
     await page.keyboard.press('ArrowRight')
-    await expect(v).toContainText('1 of 3')
+    await expect(v).toContainText('1 of 4')
+    await page.keyboard.press('ArrowRight')
     await expect(v.locator('.caption.current')).toHaveText('First. (Photo: A/CBC)')
     await v.getByRole('button', { name: 'Previous image' }).click()
-    await expect(v).toContainText('3 of 3')
+    await expect(v).toContainText('1 of 4')
+    // The site's cream, not black.
+    await expect(v).toHaveCSS('background-color', 'rgb(251, 248, 244)')
     await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
     await page.keyboard.press('Escape')
     await expect(v).toBeHidden()
-    await expect(zooms(page).nth(2)).toBeFocused()
+    await expect(zooms(page).first()).toBeFocused()
   })
 
   test('close button and swipe', async ({ page }) => {
@@ -68,7 +72,7 @@ test.describe('post image viewer', () => {
     await page.mouse.down()
     await page.mouse.move(box.x + box.width * 0.3, y, { steps: 5 })
     await page.mouse.up()
-    await expect(viewer(page)).toContainText('2 of 3')
+    await expect(viewer(page)).toContainText('2 of 4')
     await viewer(page).getByRole('button', { name: 'Close image viewer' }).click()
     await expect(viewer(page)).toBeHidden()
   })
