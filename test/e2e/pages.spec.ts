@@ -4,7 +4,10 @@ test('home: name, link to Support, page title', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Stadacona Tenants Collective')
   await expect(page.locator('h1')).toHaveText(/Stadacona Tenants Collective/i)
-  await expect(page.getByRole('main').getByRole('link', { name: 'Sign petition' })).toHaveAttribute('href', '/support/')
+  // The button under the name (text and link from the Home page's fields).
+  const button = page.getByRole('main').locator('section').first().getByRole('link')
+  await expect(button).toHaveCount(1)
+  if ((await button.getAttribute('target')) === '_blank') await expect(button).toHaveAttribute('rel', /noopener/)
 })
 
 test('posts: a card opens its post; the post links back to the list', async ({ page }) => {

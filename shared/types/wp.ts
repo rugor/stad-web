@@ -28,6 +28,7 @@ export interface WpFields {
   hero_image?: number | false | null
   cta_label?: string
   cta_url?: string
+  cta_new_tab?: boolean | 0 | 1 | '0' | '1'
   // Support page
   support_links?: WpSupportLink[] | false | null
   [key: string]: unknown
@@ -179,8 +180,8 @@ export interface PageDetail {
   tagline: string
   /** Home: the large image. */
   hero: Img | null
-  /** Home: the main button. */
-  cta: { label: string, to: string, external: boolean } | null
+  /** Home: the button under the name (a default when the fields are empty). */
+  cta: { label: string, to: string, external: boolean, newTab: boolean }
   /** Support: the link cards. */
   links: SupportLink[]
   seo: Seo

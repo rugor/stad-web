@@ -157,6 +157,8 @@ export async function loadPost(cmsUrl: string, slug: string): Promise<PostDetail
 
 // ---------- pages ----------
 
+export const DEFAULT_CTA = { label: 'Sign petition', to: '/support/' } as const
+
 function supportLinks(f: WpFields, cmsUrl: string): SupportLink[] {
   const rows = Array.isArray(f.support_links) ? f.support_links : []
   return rows
@@ -173,7 +175,13 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
   const f = fieldsOf(p)
   const heroId = typeof f.hero_image === 'number' ? f.hero_image : Number(f.hero_image) || 0
   const hero = heroId ? toImg(lk.media.get(heroId), cmsUrl) : null
-  const cta = f.cta_label && f.cta_url ? { label: f.cta_label.trim(), ...siteLink(f.cta_url, cmsUrl) } : null
+  // Home's button: the editor's text and link, or "Sign petition" → Support.
+  const url = (f.cta_url ?? '').trim()
+  const cta = {
+    label: (f.cta_label ?? '').trim() || DEFAULT_CTA.label,
+    ...(url ? siteLink(url, cmsUrl) : { to: DEFAULT_CTA.to, external: false }),
+    newTab: !!f.cta_new_tab && f.cta_new_tab !== '0',
+  }
   const tagline = (f.tagline ?? '').trim()
   const path = p.slug === 'home' ? '/' : `/${p.slug}/`
   return {

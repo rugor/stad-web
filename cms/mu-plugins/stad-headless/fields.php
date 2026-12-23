@@ -3,7 +3,7 @@
  * Secure Custom Fields groups, defined in code so every copy of the CMS has the same fields and
  * they can't be changed by accident in the admin (they show there as "local" groups).
  *
- *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url
+ *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab
  *  Support page (slug "support"): support_links (repeater: label, url, description)
  *
  * The site reads them from the `fields` REST field (content-model.php).
@@ -28,8 +28,13 @@ add_action('acf/include_fields', function () {
 			['key' => 'field_stad_hero_image', 'name' => 'hero_image', 'label' => 'Image', 'type' => 'image', 'return_format' => 'id',
 				'preview_size' => 'medium', 'instructions' => 'Shown beside the name on wide screens, under it on phones.'],
 			['key' => 'field_stad_cta_label', 'name' => 'cta_label', 'label' => 'Button text', 'type' => 'text',
-				'instructions' => 'e.g. "Sign the petition". Leave empty for no button.'],
-			['key' => 'field_stad_cta_url', 'name' => 'cta_url', 'label' => 'Button link', 'type' => 'url'],
+				'placeholder' => 'Sign petition',
+				'instructions' => 'The white button under the name. Empty: "Sign petition", linking to the Support page.'],
+			['key' => 'field_stad_cta_url', 'name' => 'cta_url', 'label' => 'Button link', 'type' => 'url',
+				'instructions' => 'A page on the site (e.g. https://stad.tryl.es/support/) or another website.'],
+			['key' => 'field_stad_cta_new_tab', 'name' => 'cta_new_tab', 'label' => 'Open in a new tab', 'type' => 'true_false',
+				'ui' => 1, 'default_value' => 0,
+				'instructions' => 'On: the link opens in a new tab. Off: it opens in the same tab.'],
 		],
 	]);
 

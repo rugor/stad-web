@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Home (pages/index.vue and /preview/ of the Home page): the name and tagline on the logo's
 // orange, the main button, the Home page's text, the latest posts and a call to support.
-import { ArrowRight } from 'lucide-vue-next'
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail, posts: PostSummary[] }>()
@@ -15,12 +14,11 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
           <h1 class="text-4xl leading-[1.05] uppercase md:text-6xl">Stadacona Tenants Collective</h1>
           <p v-if="page.tagline" class="max-w-prose text-lg font-medium md:text-xl">{{ page.tagline }}</p>
           <div class="flex flex-wrap gap-4 pt-2">
-            <Button v-if="page.cta" as-child variant="ink" size="xl">
-              <a v-if="page.cta.external" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }} <ArrowRight /></a>
-              <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }} <ArrowRight /></NuxtLink>
-            </Button>
+            <!-- Text, link and "Open in a new tab" from the Home page's fields. -->
             <Button as-child variant="white" size="xl">
-              <NuxtLink to="/support/">Sign petition</NuxtLink>
+              <a v-if="page.cta.newTab" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }}</a>
+              <a v-else-if="page.cta.external" :href="page.cta.to">{{ page.cta.label }}</a>
+              <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }}</NuxtLink>
             </Button>
           </div>
         </div>
