@@ -14,7 +14,10 @@ const content = ref<HTMLElement | null>(null)
       <h1 class="text-3xl leading-tight md:text-5xl">{{ post.title }}</h1>
       <time :datetime="post.date" class="block text-muted-foreground">{{ formatDate(post.date) }}</time>
     </header>
-    <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 768px, 100vw" fetchpriority="high" class="mb-10 overflow-hidden rounded-lg" />
+    <figure v-if="post.image" class="mb-10">
+      <BlurImg :img="post.image" sizes="(min-width: 768px) 768px, 100vw" fetchpriority="high" class="overflow-hidden rounded-lg" />
+      <figcaption v-if="post.imageCaptionHtml" class="mt-3 text-sm text-muted-foreground" v-html="post.imageCaptionHtml" />
+    </figure>
     <div ref="content" class="post-content">
       <ContentHtml :html="post.contentHtml" />
     </div>
