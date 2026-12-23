@@ -3,7 +3,7 @@
 // per process, so a full static build makes a handful of requests instead of hundreds.
 
 import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
-import { addContentPlaceholders, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
+import { addContentPlaceholders, contentImageSizes, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
 function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
@@ -95,7 +95,7 @@ export const buildLookups = (cmsUrl: string) =>
 
 /** Body HTML: CMS links → public site, blurred placeholders around WordPress images. */
 export function contentHtml(html: string | undefined, cmsUrl: string, lk: Lookups): string {
-  return addContentPlaceholders(mapHost(html ?? '', cmsUrl), lk.media)
+  return addContentPlaceholders(contentImageSizes(mapHost(html ?? '', cmsUrl)), lk.media)
 }
 
 /** A link from the CMS: a path for links within the site, else the full URL. */

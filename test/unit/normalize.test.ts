@@ -105,3 +105,11 @@ describe('siteSettings', () => {
     expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
   })
 })
+
+describe('contentImageSizes', () => {
+  it('tells the browser body images fill the column', async () => {
+    const { contentImageSizes, CONTENT_IMAGE_SIZES } = await import('../../shared/utils/normalize')
+    const out = contentImageSizes('<img class="wp-image-31" srcset="a.jpg 796w" sizes="auto, (max-width: 796px) 100vw, 796px"><img src="x.jpg" sizes="50vw">')
+    expect(out).toBe(`<img class="wp-image-31" srcset="a.jpg 796w" sizes="${CONTENT_IMAGE_SIZES}"><img src="x.jpg" sizes="50vw">`)
+  })
+})

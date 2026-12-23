@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import type { PostDetail } from '#shared/types/wp'
 
 defineProps<{ post: PostDetail }>()
+const content = ref<HTMLElement | null>(null)
 </script>
 
 <template>
@@ -14,7 +15,10 @@ defineProps<{ post: PostDetail }>()
       <time :datetime="post.date" class="block text-muted-foreground">{{ formatDate(post.date) }}</time>
     </header>
     <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 768px, 100vw" fetchpriority="high" class="mb-10 overflow-hidden rounded-lg" />
-    <ContentHtml :html="post.contentHtml" />
+    <div ref="content" class="post-content">
+      <ContentHtml :html="post.contentHtml" />
+    </div>
+    <PostLightbox :target="content" :content-key="post.contentHtml" />
 
     <template v-if="post.older || post.newer">
       <Separator class="my-12" />
