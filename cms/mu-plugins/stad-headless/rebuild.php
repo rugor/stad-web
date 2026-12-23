@@ -15,7 +15,16 @@ defined('ABSPATH') || exit;
 const STAD_HL_DISPATCH_HOOK = 'stad_hl_dispatch';
 const STAD_HL_DEBOUNCE = 60;
 
+/**
+ * Rebuild on publish is on once STAD_GH_TOKEN is in wp-config.php (set when the site is first
+ * deployed to stad.tryl.es). Until then publishing only saves; no errors, no Rebuild button.
+ */
+function stad_hl_rebuild_enabled(): bool {
+	return defined('STAD_GH_TOKEN') && STAD_GH_TOKEN;
+}
+
 function stad_hl_schedule_rebuild(string $reason): void {
+	if (!stad_hl_rebuild_enabled()) return;
 	update_option('stad_hl_dispatch_reason', $reason, false);
 	if (!wp_next_scheduled(STAD_HL_DISPATCH_HOOK)) {
 		wp_schedule_single_event(time() + STAD_HL_DEBOUNCE, STAD_HL_DISPATCH_HOOK);
@@ -79,7 +88,7 @@ function stad_hl_dispatch_failed(int $code, string $message): void {
 // ---------- admin notices ----------
 
 add_action('admin_notices', function () {
-	if (!current_user_can('edit_posts')) return;
+	if (!current_user_can('edit_posts') || !stad_hl_rebuild_enabled()) return;
 	if (isset($_GET['stad_rebuild'])) {
 		$ok = $_GET['stad_rebuild'] === 'ok';
 		printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', $ok ? 'success' : 'error',
@@ -102,7 +111,7 @@ add_action('admin_notices', function () {
 // ---------- "Rebuild site" button ----------
 
 add_action('admin_bar_menu', function ($bar) {
-	if (!current_user_can('edit_posts')) return;
+	if (!current_user_can('edit_posts') || !stad_hl_rebuild_enabled()) return;
 	$bar->add_node([
 		'id' => 'stad-rebuild',
 		'title' => 'Rebuild site',
