@@ -6,8 +6,15 @@ import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSetti
 import { addContentPlaceholders, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
+// `npm run dev` runs for hours: keep answers for a few seconds only, so content published in
+// WordPress shows on the next reload. A build (one process, minutes) keeps them throughout.
+const DEV = process.env.NODE_ENV === 'development'
+const DEV_TTL = 5000
+const born = new Map<string, number>()
 function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  if (DEV && memo.has(key) && Date.now() - (born.get(key) ?? 0) > DEV_TTL) memo.delete(key)
   if (!memo.has(key)) {
+    born.set(key, Date.now())
     const p = fn().catch((e) => {
       memo.delete(key) // don't cache failures
       throw e
@@ -118,7 +125,11 @@ export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
   const title = decodeEntities(p.title.rendered)
   const html = contentHtml(p.content?.rendered, cmsUrl, lk)
   const media = p.featured_image ? lk.media.get(p.featured_image.id) : undefined
+  // WordPress hides media attached to an unpublished post (e.g. uploaded to a draft, then used
+  // on another post): fall back to the post's own featured_image field (no srcset or blur).
+  const fi = p.featured_image
   const image = toImg(media, cmsUrl, media?.alt_text || title)
+    ?? (fi?.url ? { src: mapHost(fi.url, cmsUrl), srcset: '', width: fi.width, height: fi.height, alt: fi.alt || title } : null)
   // WordPress wraps captions in one <p>; keep the inner HTML (links, emphasis) for a <figcaption>.
   const imageCaptionHtml = mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
   // WordPress's automatic excerpt ends with "[…]"; a written one is used as it is.

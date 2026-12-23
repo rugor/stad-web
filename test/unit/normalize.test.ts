@@ -116,3 +116,12 @@ describe('postDetail', () => {
     expect(d.image?.alt).toBe('Holly Lodge')
   })
 })
+
+describe('postDetail featured image fallback', () => {
+  it('uses the post\'s featured_image field when the media item is hidden from REST', async () => {
+    const { postDetail } = await import('../../shared/cms/load')
+    const post = { id: 16, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', width: 1024, height: 576, alt: 'Holly Lodge' } }
+    const d = postDetail(post, CMS, { media: new Map(), categories: new Map() })
+    expect(d.image).toEqual({ src: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', srcset: '', width: 1024, height: 576, alt: 'Holly Lodge' })
+  })
+})
