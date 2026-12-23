@@ -96,3 +96,12 @@ describe('yoastSeo', () => {
     expect(JSON.parse(json)['@graph'][3].name).toBe('Stadacona Tenants Collective')
   })
 })
+
+describe('siteSettings', () => {
+  it('uses the CMS values, or the defaults when missing or not a web address', async () => {
+    const { siteSettings, DEFAULT_SETTINGS } = await import('../../shared/cms/load')
+    expect(siteSettings(null)).toEqual(DEFAULT_SETTINGS)
+    expect(siteSettings({ instagram: { label: ' @x ', url: 'https://instagram.com/x' } })).toEqual({ instagram: { label: '@x', url: 'https://instagram.com/x' } })
+    expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
+  })
+})

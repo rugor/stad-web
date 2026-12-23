@@ -12,7 +12,10 @@ defineProps<{ post: PostSummary, headingLevel?: 'h2' | 'h3' }>()
       <span class="font-display text-4xl text-orange/60">STC</span>
     </div>
     <CardHeader class="gap-2 pt-5">
-      <time :datetime="post.date" class="text-sm text-muted-foreground">{{ formatDate(post.date) }}</time>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <time :datetime="post.date" class="text-sm text-muted-foreground">{{ formatDate(post.date) }}</time>
+        <Badge v-for="c in post.categories" :key="c.slug" variant="secondary" class="rounded-full">{{ c.name }}</Badge>
+      </div>
       <component :is="headingLevel ?? 'h2'" data-slot="card-title" class="font-display text-xl leading-snug">
         <NuxtLink :to="`/posts/${post.slug}/`" class="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-orange">
           {{ post.title }}

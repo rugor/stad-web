@@ -35,6 +35,7 @@
      (out, then in). --fade-photo: a photo over its blurred placeholder. --menu-slide: phone menu. */
   --fade-page: 0.35s;
   --fade-photo: 0.5s;
+  --fade-filter: 0.25s; /* Posts list when a category filter changes */
   --menu-slide: 0.35s;
   --menu-width: 240px;
   --header-h: 5rem;
@@ -42,7 +43,8 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Russo One", "Inter", ui-sans-serif, sans-serif;
+  /* Headings and menu: Nunito, loaded only at 800 (extra bold), so every use of font-display is that weight. */
+  --font-display: "Nunito", "Inter", ui-sans-serif, sans-serif;
 
   --color-orange: var(--stad-orange);
   --color-orange-dark: var(--stad-orange-dark);

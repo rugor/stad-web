@@ -2,7 +2,7 @@
 // Used at build time by pages (via app/composables/useContent.ts). Every loader is memoized
 // per process, so a full static build makes a handful of requests instead of hundreds.
 
-import type { Adjacent, PageDetail, PostDetail, PostSummary, SupportLink, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
+import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
 import { addContentPlaceholders, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
@@ -44,7 +44,26 @@ const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeComp
 export const fieldsOf = (x: { fields?: WpFields | unknown[] }): WpFields => (x.fields && !Array.isArray(x.fields) ? x.fields : {})
 
 const rawPosts = (cmsUrl: string) =>
-  once(`posts:${cmsUrl}`, async () => (await fetchAll<WpPost>(cmsUrl, 'posts', { _fields: ITEM_FIELDS })).sort(byDateDesc))
+  once(`posts:${cmsUrl}`, async () => (await fetchAll<WpPost>(cmsUrl, 'posts', { _fields: `${ITEM_FIELDS},categories` })).sort(byDateDesc))
+
+/** WordPress's default category: posts nobody filed. Never a filter. */
+const UNCATEGORIZED = 'uncategorized'
+
+/**
+ * Categories that have posts, in name order (WordPress's own order in the admin), without
+ * "Uncategorized". These are the Posts page's filters.
+ */
+export const loadCategories = (cmsUrl: string) =>
+  once(`categories:${cmsUrl}`, async (): Promise<Category[]> =>
+    (await fetchAll<WpCategory>(cmsUrl, 'categories', { _fields: 'id,slug,name,count', orderby: 'name', order: 'asc' }))
+      .filter((c) => c.count > 0 && c.slug !== UNCATEGORIZED)
+      .map((c) => ({ slug: c.slug, name: decodeEntities(c.name) })))
+
+const categoryMap = (cmsUrl: string) =>
+  once(`categoryMap:${cmsUrl}`, async () => {
+    const list = await fetchAll<WpCategory>(cmsUrl, 'categories', { _fields: 'id,slug,name,count' })
+    return new Map(list.filter((c) => c.slug !== UNCATEGORIZED).map((c) => [c.id, { slug: c.slug, name: decodeEntities(c.name) }]))
+  })
 const rawPages = (cmsUrl: string) =>
   once(`pages:${cmsUrl}`, () => fetchAll<WpPage>(cmsUrl, 'pages', { _fields: ITEM_FIELDS }))
 
@@ -64,10 +83,15 @@ const mediaMap = (cmsUrl: string) =>
 export interface Lookups {
   /** Media by ID (featured images, image fields, images inside body text). */
   media: Map<number, WpMedia>
+  /** Categories by ID ("Uncategorized" left out). */
+  categories: Map<number, Category>
 }
 
 export const buildLookups = (cmsUrl: string) =>
-  once(`lookups:${cmsUrl}`, async (): Promise<Lookups> => ({ media: await mediaMap(cmsUrl) }))
+  once(`lookups:${cmsUrl}`, async (): Promise<Lookups> => {
+    const [media, categories] = await Promise.all([mediaMap(cmsUrl), categoryMap(cmsUrl)])
+    return { media, categories }
+  })
 
 /** Body HTML: CMS links → public site, blurred placeholders around WordPress images. */
 export function contentHtml(html: string | undefined, cmsUrl: string, lk: Lookups): string {
@@ -96,11 +120,14 @@ export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
   const image = p.featured_image ? toImg(lk.media.get(p.featured_image.id), cmsUrl, title) : null
   // WordPress's automatic excerpt ends with "[…]"; a written one is used as it is.
   const excerpt = toPlainText(p.excerpt?.rendered ?? '').replace(/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/, '…') || describe(html, 200)
+  const categories = (p.categories ?? []).map((id) => lk.categories.get(id)).filter((c): c is Category => !!c)
+    .sort((a, b) => a.name.localeCompare(b.name))
   return {
     id: p.id,
     slug: p.slug,
     title,
     date: p.date,
+    categories,
     excerpt,
     image,
     contentHtml: html,
@@ -122,13 +149,15 @@ export const loadPosts = (cmsUrl: string) =>
 /** Posts for lists: no body text, so list pages stay small. */
 export const loadPostSummaries = (cmsUrl: string) =>
   once(`posts:summaries:${cmsUrl}`, async (): Promise<PostSummary[]> =>
-    (await loadPosts(cmsUrl)).map(({ id, slug, title, date, excerpt, image }) => ({ id, slug, title, date, excerpt, image })))
+    (await loadPosts(cmsUrl)).map(({ id, slug, title, date, categories, excerpt, image }) => ({ id, slug, title, date, categories, excerpt, image })))
 
 export async function loadPost(cmsUrl: string, slug: string): Promise<PostDetail | null> {
   return (await loadPosts(cmsUrl)).find((x) => x.slug === slug) ?? null
 }
 
 // ---------- pages ----------
+
+export const DEFAULT_CTA = { label: 'Sign petition', to: '/support/' } as const
 
 function supportLinks(f: WpFields, cmsUrl: string): SupportLink[] {
   const rows = Array.isArray(f.support_links) ? f.support_links : []
@@ -146,7 +175,13 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
   const f = fieldsOf(p)
   const heroId = typeof f.hero_image === 'number' ? f.hero_image : Number(f.hero_image) || 0
   const hero = heroId ? toImg(lk.media.get(heroId), cmsUrl) : null
-  const cta = f.cta_label && f.cta_url ? { label: f.cta_label.trim(), ...siteLink(f.cta_url, cmsUrl) } : null
+  // Home's button: the editor's text and link, or "Sign petition" → Support.
+  const url = (f.cta_url ?? '').trim()
+  const cta = {
+    label: (f.cta_label ?? '').trim() || DEFAULT_CTA.label,
+    ...(url ? siteLink(url, cmsUrl) : { to: DEFAULT_CTA.to, external: false }),
+    newTab: !!f.cta_new_tab && f.cta_new_tab !== '0',
+  }
   const tagline = (f.tagline ?? '').trim()
   const path = p.slug === 'home' ? '/' : `/${p.slug}/`
   return {
@@ -166,3 +201,27 @@ export async function loadPage(cmsUrl: string, slug: string): Promise<PageDetail
   const p = (await rawPages(cmsUrl)).find((x) => x.slug === slug)
   return p ? pageDetail(p, cmsUrl, await buildLookups(cmsUrl)) : null
 }
+
+// ---------- site settings ----------
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
+}
+
+/** Site settings (footer, phone menu). A missing value gets its default. */
+export function siteSettings(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
+  const ig = raw?.instagram
+  const url = typeof ig?.url === 'string' && /^https?:\/\//.test(ig.url.trim()) ? ig.url.trim() : DEFAULT_SETTINGS.instagram.url
+  const label = typeof ig?.label === 'string' && ig.label.trim() ? ig.label.trim() : DEFAULT_SETTINGS.instagram.label
+  return { instagram: { label, url } }
+}
+
+/** Defaults only while the CMS has no settings route yet (404); any other failure fails the build. */
+export const loadSettings = (cmsUrl: string) =>
+  once(`settings:${cmsUrl}`, async () => {
+    const raw = await $fetch<Partial<SiteSettings>>(`${cmsUrl.replace(/\/$/, '')}/wp-json/stad/v1/settings`).catch((e: { statusCode?: number }) => {
+      if (e?.statusCode === 404) return null
+      throw e
+    })
+    return siteSettings(raw)
+  })

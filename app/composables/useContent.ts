@@ -2,8 +2,8 @@
 // build machine; results are written into each page's payload, so visitors' browsers
 // never call the CMS when navigating.
 
-import { HOME_POSTS, loadPage, loadPost, loadPostSummaries, PAGE_SLUGS, PER_PAGE } from '#shared/cms/load'
-import type { PostSummary } from '#shared/types/wp'
+import { DEFAULT_SETTINGS, HOME_POSTS, loadCategories, loadPage, loadPost, loadPostSummaries, loadSettings, PAGE_SLUGS, PER_PAGE } from '#shared/cms/load'
+import type { Category, PostSummary, SiteSettings } from '#shared/types/wp'
 
 export { HOME_POSTS, PAGE_SLUGS, PER_PAGE }
 
@@ -47,6 +47,14 @@ async function orNotFound<T>(p: Promise<T | null>, what: string): Promise<T> {
 /** All posts, newest first, without body text. */
 export const usePostSummaries = () =>
   useAsyncData('posts', staticSafe('posts', () => loadPostSummaries(cms())), { default: (): PostSummary[] => [] })
+
+/** Site settings (Instagram in the footer and phone menu), from Site settings in WordPress. */
+export const useSettings = () =>
+  useAsyncData('settings', staticSafe('settings', () => loadSettings(cms())), { default: (): SiteSettings => DEFAULT_SETTINGS })
+
+/** Categories with posts (the Posts page's filters). */
+export const useCategories = () =>
+  useAsyncData('categories', staticSafe('categories', () => loadCategories(cms())), { default: (): Category[] => [] })
 
 export const usePost = (slug: string) => data(`post:${slug}`, () => orNotFound(loadPost(cms(), slug), 'Post'))
 export const usePage = (slug: string) => data(`page:${slug}`, () => orNotFound(loadPage(cms(), slug), 'Page'))

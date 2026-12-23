@@ -41,10 +41,16 @@ export default defineNuxtConfig({
       titleTemplate: `%s | ${SITE_NAME}`,
       title: SITE_NAME,
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        // Favicons: the window from the logo on its orange (public/). favicon.ico (16/32/48) for
+        // browsers and search results, Apple touch icon for iPhone/iPad home screens, the manifest's
+        // icons for Android (including a maskable one with room to crop).
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Russo+One&display=swap' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Nunito:wght@800&display=swap' },
       ],
       meta: [{ name: 'theme-color', content: '#bd3710' }],
     },

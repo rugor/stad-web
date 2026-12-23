@@ -28,6 +28,7 @@ export interface WpFields {
   hero_image?: number | false | null
   cta_label?: string
   cta_url?: string
+  cta_new_tab?: boolean | 0 | 1 | '0' | '1'
   // Support page
   support_links?: WpSupportLink[] | false | null
   [key: string]: unknown
@@ -45,6 +46,8 @@ interface WpItem {
   fields?: WpFields | unknown[]
   /** Yoast's head data (titles, social, JSON-LD), as the CMS sends it. */
   yoast_head_json?: YoastHead
+  /** Posts: category IDs. */
+  categories?: number[]
   /** Yoast "Allow search engines to show this in search results?" = No (mu-plugin field). */
   seo_noindex?: boolean
 }
@@ -126,12 +129,28 @@ export interface Seo {
   noindex?: boolean
 }
 
+/** A WordPress category, as REST sends it. */
+export interface WpCategory {
+  id: number
+  slug: string
+  name: string
+  count: number
+}
+
+/** A category filter on the Posts page (only categories with posts). */
+export interface Category {
+  slug: string
+  name: string
+}
+
 /** A post in lists (Posts page, Home's latest posts). */
 export interface PostSummary {
   id: number
   slug: string
   title: string
   date: string
+  /** Its categories, in the filter order ("Uncategorized" left out). */
+  categories: Category[]
   /** Plain text, from the excerpt or the start of the post. */
   excerpt: string
   image: Img | null
@@ -161,11 +180,16 @@ export interface PageDetail {
   tagline: string
   /** Home: the large image. */
   hero: Img | null
-  /** Home: the main button. */
-  cta: { label: string, to: string, external: boolean } | null
+  /** Home: the button under the name (a default when the fields are empty). */
+  cta: { label: string, to: string, external: boolean, newTab: boolean }
   /** Support: the link cards. */
   links: SupportLink[]
   seo: Seo
+}
+
+/** stad/v1/settings: things shown on every page (Site settings in WordPress). */
+export interface SiteSettings {
+  instagram: { label: string, url: string }
 }
 
 export interface MenuItem {

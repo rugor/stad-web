@@ -2,7 +2,8 @@
 // (stad-headless preview.php) and only the media this one draft needs, then builds the same
 // page data as the build does (shared/cms/load.ts).
 
-import type { PageDetail, PostDetail, WpMedia, WpPage } from '../types/wp'
+import type { PageDetail, PostDetail, WpCategory, WpMedia, WpPage } from '../types/wp'
+import { decodeEntities } from '../utils/normalize'
 import { fieldsOf, MEDIA_FIELDS, pageDetail, postDetail, type Lookups } from './load'
 
 export const PREVIEW_TYPES = ['post', 'page'] as const
@@ -30,10 +31,18 @@ function mediaIds(item: WpPage): number[] {
 
 async function lookupsFor(cmsUrl: string, item: WpPage): Promise<Lookups> {
   const ids = mediaIds(item)
-  const list = ids.length
-    ? await $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { include: ids.join(','), per_page: 100, _fields: MEDIA_FIELDS } })
-    : []
-  return { media: new Map(list.map((m) => [m.id, m])) }
+  const [list, cats] = await Promise.all([
+    ids.length
+      ? $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { include: ids.join(','), per_page: 100, _fields: MEDIA_FIELDS } })
+      : Promise.resolve([] as WpMedia[]),
+    item.categories?.length
+      ? $fetch<WpCategory[]>(`${base(cmsUrl)}/wp-json/wp/v2/categories`, { query: { include: item.categories.join(','), _fields: 'id,slug,name,count' } }).catch(() => [] as WpCategory[])
+      : Promise.resolve([] as WpCategory[]),
+  ])
+  return {
+    media: new Map(list.map((m) => [m.id, m])),
+    categories: new Map(cats.filter((c) => c.slug !== 'uncategorized').map((c) => [c.id, { slug: c.slug, name: decodeEntities(c.name) }])),
+  }
 }
 
 export async function loadPreview(cmsUrl: string, q: PreviewQuery): Promise<Preview> {

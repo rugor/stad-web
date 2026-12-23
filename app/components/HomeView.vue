@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Home (pages/index.vue and /preview/ of the Home page): the name and tagline on the logo's
 // orange, the main button, the Home page's text, the latest posts and a call to support.
-import { ArrowRight } from 'lucide-vue-next'
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail, posts: PostSummary[] }>()
@@ -14,13 +13,12 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
         <div class="space-y-6">
           <h1 class="text-4xl leading-[1.05] uppercase md:text-6xl">Stadacona Tenants Collective</h1>
           <p v-if="page.tagline" class="max-w-prose text-lg font-medium md:text-xl">{{ page.tagline }}</p>
-          <div class="flex flex-wrap gap-3">
-            <Button v-if="page.cta" as-child size="lg" class="bg-ink text-white hover:bg-ink/85">
-              <a v-if="page.cta.external" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }} <ArrowRight /></a>
-              <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }} <ArrowRight /></NuxtLink>
-            </Button>
-            <Button as-child size="lg" variant="outline" class="border-ink bg-transparent text-ink hover:bg-ink/10 hover:text-ink">
-              <NuxtLink to="/support/">How to support</NuxtLink>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <!-- Text, link and "Open in a new tab" from the Home page's fields. -->
+            <Button as-child variant="white" size="xl">
+              <a v-if="page.cta.newTab" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }}</a>
+              <a v-else-if="page.cta.external" :href="page.cta.to">{{ page.cta.label }}</a>
+              <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }}</NuxtLink>
             </Button>
           </div>
         </div>
@@ -46,8 +44,8 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
 
     <section class="mx-auto max-w-3xl px-4 py-14 text-center md:py-20">
       <h2 class="mb-4 text-2xl md:text-3xl">Stand with us</h2>
-      <p class="mx-auto mb-6 max-w-prose text-muted-foreground">Every signature, share and donation helps tenants stay in their homes.</p>
-      <Button as-child size="lg">
+      <p class="mx-auto mb-6 max-w-prose text-muted-foreground">Supporting us doesn’t cost anything. Every signature and share helps tenants stay in their homes.</p>
+      <Button as-child size="xl">
         <NuxtLink to="/support/">Support the collective</NuxtLink>
       </Button>
     </section>

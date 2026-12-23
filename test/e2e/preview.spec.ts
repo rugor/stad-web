@@ -42,10 +42,10 @@ test.describe('preview', () => {
   })
 
   test('the Support page draft shows its link cards', async ({ page }) => {
-    await mockCms(page, { ...DRAFT, id: 7, slug: 'support', title: { rendered: 'Support' }, fields: { support_links: [{ label: 'Donate', url: 'https://example.org/donate', description: 'Legal fund' }] } })
+    await mockCms(page, { ...DRAFT, id: 7, slug: 'support', title: { rendered: 'Support' }, fields: { support_links: [{ label: 'Sign the petition', url: 'https://example.org/petition', description: 'Tell the city to protect tenants' }] } })
     await page.goto(link('page', 7))
     await expect(page.locator('h1')).toHaveText('Support')
-    await expect(page.getByRole('link', { name: 'Donate' })).toHaveAttribute('href', 'https://example.org/donate')
+    await expect(page.getByRole('link', { name: 'Sign the petition' })).toHaveAttribute('href', 'https://example.org/petition')
   })
 
 
