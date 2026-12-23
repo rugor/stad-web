@@ -17,7 +17,9 @@ const cms = () => useRuntimeConfig().public.cmsUrl as string
  */
 function staticSafe<T>(key: string, load: () => Promise<T>): () => Promise<T> {
   return async () => {
-    if (import.meta.server || import.meta.dev) return load()
+    if (import.meta.server) return load()
+    // Dev, in-site navigation: the dev server loads it (server/api/dev-content.get.ts).
+    if (import.meta.dev) return $fetch<T>('/api/dev-content', { query: { key } })
     const home = await loadPayload('/').catch(() => null)
     const hit = home?.data?.[key]
     if (hit !== undefined) return hit as T
