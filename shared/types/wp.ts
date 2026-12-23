@@ -45,6 +45,8 @@ interface WpItem {
   fields?: WpFields | unknown[]
   /** Yoast's head data (titles, social, JSON-LD), as the CMS sends it. */
   yoast_head_json?: YoastHead
+  /** Posts: category IDs. */
+  categories?: number[]
   /** Yoast "Allow search engines to show this in search results?" = No (mu-plugin field). */
   seo_noindex?: boolean
 }
@@ -126,12 +128,28 @@ export interface Seo {
   noindex?: boolean
 }
 
+/** A WordPress category, as REST sends it. */
+export interface WpCategory {
+  id: number
+  slug: string
+  name: string
+  count: number
+}
+
+/** A category filter on the Posts page (only categories with posts). */
+export interface Category {
+  slug: string
+  name: string
+}
+
 /** A post in lists (Posts page, Home's latest posts). */
 export interface PostSummary {
   id: number
   slug: string
   title: string
   date: string
+  /** Its categories, in the filter order ("Uncategorized" left out). */
+  categories: Category[]
   /** Plain text, from the excerpt or the start of the post. */
   excerpt: string
   image: Img | null

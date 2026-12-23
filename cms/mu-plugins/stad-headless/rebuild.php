@@ -39,6 +39,11 @@ add_action('transition_post_status', function ($new, $old, $post) {
 	stad_hl_schedule_rebuild("{$post->post_type} {$post->ID} {$old}→{$new}");
 }, 10, 3);
 
+// Categories are the Posts page's filters and appear on every post card.
+foreach (['created_category', 'edited_category', 'delete_category'] as $hook) {
+	add_action($hook, fn($id) => stad_hl_schedule_rebuild("category $id changed"));
+}
+
 // Media details (alt text, captions) appear on the site.
 add_action('edit_attachment', fn($id) => stad_hl_schedule_rebuild("media $id edited"));
 
