@@ -35,6 +35,7 @@
      (out, then in). --fade-photo: a photo over its blurred placeholder. --menu-slide: phone menu. */
   --fade-page: 0.35s;
   --fade-photo: 0.5s;
+  --fade-filter: 0.25s; /* Posts list when a category filter changes */
   --menu-slide: 0.35s;
   --menu-width: 240px;
   --header-h: 5rem;
