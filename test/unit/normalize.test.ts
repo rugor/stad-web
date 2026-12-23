@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest'
+import { addContentPlaceholders, decodeEntities, describe as describeText, mapHost, mapYoast, placeholderOf, toImg, yoastSchema, yoastSeo } from '../../shared/utils/normalize'
+import { siteLink } from '../../shared/cms/load'
+
+const CMS = 'https://stadcms.tryl.es'
+
+describe('mapHost', () => {
+  it('points page links at the public site and keeps media on the CMS', () => {
+    expect(mapHost('<a href="https://stadcms.tryl.es/posts/x/">', CMS)).toBe('<a href="https://stad.tryl.es/posts/x/">')
+    expect(mapHost('https://stadcms.tryl.es/wp-content/uploads/a.jpg', CMS)).toBe('https://stadcms.tryl.es/wp-content/uploads/a.jpg')
+    expect(mapHost('https://stad.tryl.es/wp-content/uploads/a.jpg', CMS)).toBe('https://stadcms.tryl.es/wp-content/uploads/a.jpg')
+  })
+})
+
+describe('siteLink', () => {
+  it('turns links to the site (or the CMS) into paths with a trailing slash', () => {
+    expect(siteLink('https://stad.tryl.es/support', CMS)).toEqual({ to: '/support/', external: false })
+    expect(siteLink('https://stadcms.tryl.es/posts/a/#x', CMS)).toEqual({ to: '/posts/a/#x', external: false })
+    expect(siteLink('/posts/', CMS)).toEqual({ to: '/posts/', external: false })
+  })
+  it('keeps other sites as full URLs', () => {
+    expect(siteLink('https://www.gofundme.com/f/x', CMS)).toEqual({ to: 'https://www.gofundme.com/f/x', external: true })
+  })
+})
+
+describe('text helpers', () => {
+  it('decodes entities in titles', () => {
+    expect(decodeEntities('Tenants &#038; Allies &#8217;26')).toBe('Tenants & Allies ’26')
+  })
+  it('makes a description cut at a word boundary', () => {
+    const d = describeText(`<p>${'word '.repeat(60)}</p>`)
+    expect(d.length).toBeLessThanOrEqual(160)
+    expect(d.endsWith('word…')).toBe(true)
+  })
+})
+
+describe('toImg / placeholderOf', () => {
+  const media = {
+    id: 5,
+    source_url: 'https://stadcms.tryl.es/wp-content/uploads/a.jpg',
+    mime_type: 'image/jpeg',
+    alt_text: '',
+    lqip: 'data:image/webp;base64,AAAA',
+    media_details: { width: 2000, height: 1000, sizes: { medium_large: { width: 768, height: 384, source_url: 'https://stadcms.tryl.es/wp-content/uploads/a-768x384.jpg' } } },
+  }
+  it('builds src, srcset, size, alt fallback and placeholder', () => {
+    expect(toImg(media, CMS, 'Title')).toEqual({
+      src: media.source_url,
+      srcset: 'https://stadcms.tryl.es/wp-content/uploads/a-768x384.jpg 768w, https://stadcms.tryl.es/wp-content/uploads/a.jpg 2000w',
+      width: 2000,
+      height: 1000,
+      alt: 'Title',
+      lqip: 'data:image/webp;base64,AAAA',
+    })
+  })
+  it('skips placeholders for PNG and GIF (transparency)', () => {
+    expect(placeholderOf({ ...media, mime_type: 'image/png' })).toBeNull()
+  })
+})
+
+describe('addContentPlaceholders', () => {
+  it('wraps WordPress images that have a placeholder', () => {
+    const media = new Map([[7, { id: 7, source_url: 'x', mime_type: 'image/jpeg', lqip: 'data:image/webp;base64,AA' }]])
+    const out = addContentPlaceholders('<img class="aligncenter wp-image-7" width="800" height="600" src="a.jpg"><img class="wp-image-8" src="b.jpg">', media)
+    expect(out).toMatch(/^<span class="lqip-wrap" style="background-image:url\(&quot;data:image\/svg\+xml/)
+    expect(out).toContain('<img class="lqip aligncenter wp-image-7"')
+    expect(out.endsWith('<img class="wp-image-8" src="b.jpg">')).toBe(true)
+  })
+})
+
+describe('yoastSeo', () => {
+  const base = { title: 'Our letter', description: 'From the text.', image: null }
+  const yoast = {
+    title: 'Our letter | Stadacona Tenants Collective',
+    og_description: 'Automatic snippet',
+    og_url: 'https://stadcms.tryl.es/posts/our-letter/',
+    schema: { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebPage', '@id': 'https://stadcms.tryl.es/posts/our-letter/', 'url': 'https://stadcms.tryl.es/posts/our-letter/', 'name': 'a </script> b' },
+      { '@type': 'WebSite', 'url': 'https://stadcms.tryl.es/', 'potentialAction': [{ '@type': 'SearchAction' }] },
+      { '@type': 'Article', 'author': { 'name': 'stad_cms', '@id': 'https://stadcms.tryl.es/#/schema/person/abc' } },
+      { '@type': 'Person', '@id': 'https://stadcms.tryl.es/#/schema/person/abc', 'name': 'stad_cms', 'url': 'https://stadcms.tryl.es/author/stad_cms/', 'image': { url: 'https://secure.gravatar.com/avatar/x' } },
+    ] },
+  }
+  it('takes the Yoast title; keeps the site description without a written one', () => {
+    const s = yoastSeo(base, yoast, false, '/posts/our-letter/', CMS)
+    expect(s.headTitle).toBe('Our letter | Stadacona Tenants Collective')
+    expect([s.description, s.ogDescription, s.noindex]).toEqual(['From the text.', null, false])
+  })
+  it('falls back to the site\'s own SEO without Yoast', () => {
+    expect(yoastSeo(base, undefined, undefined, '/x/', CMS)).toEqual({ ...base, noindex: false })
+  })
+  it('points JSON-LD at the public page, names authors as the collective, drops user details', () => {
+    const json = yoastSchema(mapYoast(yoast, CMS)!, 'https://stad.tryl.es/posts/our-letter/')!
+    expect(json).toContain('"url":"https://stad.tryl.es/posts/our-letter/"')
+    expect(json).not.toMatch(/\/author\/|SearchAction|<\/script>|stad_cms|gravatar/)
+    expect(JSON.parse(json)['@graph'][3].name).toBe('Stadacona Tenants Collective')
+  })
+})

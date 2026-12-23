@@ -1,0 +1,175 @@
+// Shapes of the WordPress REST responses we use (only the fields we request),
+// and the normalized records the pages render.
+
+export interface Rendered {
+  rendered: string
+}
+
+/** `featured_image` REST field (stad-headless content-model.php). */
+export interface WpFeaturedImage {
+  id: number
+  url: string
+  width: number
+  height: number
+  alt: string
+}
+
+/** One Support page link (Secure Custom Fields repeater `support_links`). */
+export interface WpSupportLink {
+  label?: string
+  url?: string
+  description?: string
+}
+
+/** `fields` REST field: Secure Custom Fields values (stad-headless fields.php). */
+export interface WpFields {
+  // Home page
+  tagline?: string
+  hero_image?: number | false | null
+  cta_label?: string
+  cta_url?: string
+  // Support page
+  support_links?: WpSupportLink[] | false | null
+  [key: string]: unknown
+}
+
+interface WpItem {
+  id: number
+  slug: string
+  date: string
+  modified: string
+  title: Rendered
+  content?: Rendered
+  excerpt?: Rendered
+  featured_image?: WpFeaturedImage | null
+  fields?: WpFields | unknown[]
+  /** Yoast's head data (titles, social, JSON-LD), as the CMS sends it. */
+  yoast_head_json?: YoastHead
+  /** Yoast "Allow search engines to show this in search results?" = No (mu-plugin field). */
+  seo_noindex?: boolean
+}
+
+export interface YoastHead {
+  title?: string
+  description?: string
+  og_title?: string
+  og_description?: string
+  og_url?: string
+  og_type?: string
+  og_image?: { url: string, width?: number, height?: number, type?: string }[]
+  twitter_title?: string
+  twitter_description?: string
+  twitter_image?: string
+  article_published_time?: string
+  article_modified_time?: string
+  schema?: { '@context'?: string, '@graph'?: Record<string, unknown>[] }
+  [key: string]: unknown
+}
+
+export type WpPost = WpItem
+export type WpPage = WpItem
+
+export interface WpMediaSize {
+  width: number
+  height: number
+  source_url: string
+  mime_type?: string
+}
+
+export interface WpMedia {
+  id: number
+  source_url: string
+  alt_text?: string
+  mime_type?: string
+  caption?: Rendered
+  media_details?: {
+    width?: number
+    height?: number
+    sizes?: Record<string, WpMediaSize>
+  }
+  /** Blur-up placeholder (data: URI) from the CMS; null if none. */
+  lqip?: string | null
+}
+
+// ---------- normalized ----------
+
+export interface Img {
+  src: string
+  srcset: string
+  width: number
+  height: number
+  alt: string
+  /** Tiny blurred placeholder (data: URI), shown until the image loads. */
+  lqip?: string
+}
+
+export interface Adjacent {
+  slug: string
+  title: string
+}
+
+export interface Seo {
+  /** The page's own title (without " | Stadacona Tenants Collective"). */
+  title: string
+  description: string
+  image?: string | null
+  // From Yoast, when the CMS has it (see yoastSeo() in shared/utils/normalize.ts):
+  /** The full <title> as Yoast builds it (SEO title + separator + site name). */
+  headTitle?: string | null
+  /** Social sharing overrides (Yoast's Social tab). */
+  ogTitle?: string | null
+  ogDescription?: string | null
+  imageWidth?: number | null
+  imageHeight?: number | null
+  /** JSON-LD graph, its URLs pointing at the public page. */
+  schema?: string | null
+  noindex?: boolean
+}
+
+/** A post in lists (Posts page, Home's latest posts). */
+export interface PostSummary {
+  id: number
+  slug: string
+  title: string
+  date: string
+  /** Plain text, from the excerpt or the start of the post. */
+  excerpt: string
+  image: Img | null
+}
+
+export interface PostDetail extends PostSummary {
+  contentHtml: string
+  seo: Seo
+  /** Links at the foot of a post (null at either end). */
+  older: Adjacent | null
+  newer: Adjacent | null
+}
+
+export interface SupportLink {
+  label: string
+  url: string
+  description: string
+  external: boolean
+}
+
+export interface PageDetail {
+  id: number
+  slug: string
+  title: string
+  contentHtml: string
+  /** Home: a short line under the name. */
+  tagline: string
+  /** Home: the large image. */
+  hero: Img | null
+  /** Home: the main button. */
+  cta: { label: string, to: string, external: boolean } | null
+  /** Support: the link cards. */
+  links: SupportLink[]
+  seo: Seo
+}
+
+export interface MenuItem {
+  label: string
+  /** A site path ("/posts/"). */
+  to: string
+}

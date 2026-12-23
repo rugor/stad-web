@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ],
+  // For the shadcn-vue CLI (it reads aliases from here); Nuxt's own tsconfigs define the same.
+  "compilerOptions": {
+    "paths": { "@/*": ["./app/*"] }
+  }
+}

@@ -1,0 +1,11 @@
+# Secrets and settings
+
+Names and locations only. Values are never in this repo or in chat.
+
+| Name | Where | Used for | Owner | Expires | Renew by |
+|---|---|---|---|---|---|
+| Database password (`DB_PASSWORD`) | `~/stadcms.tryl.es/wp-config.php` | CMS database `stad_cms` on `mysql.tryl.es` | rugor | — | — |
+| `STAD_PREVIEW_SECRET` | `~/stadcms.tryl.es/wp-config.php` | Signs preview links (preview.php) | generated on the server | — | — |
+| `STAD_GH_TOKEN` (fine-grained PAT, repo `rugor/stad-web` only, Contents: read & write) | `~/stadcms.tryl.es/wp-config.php` | CMS → GitHub `repository_dispatch` (rebuild on publish) | rugor | (set in Phase 1) | |
+| `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PORT`, `DEPLOY_KEY`, `CMS_PATH` | GitHub → repo → Settings → Secrets and variables → Actions → Repository secrets | deploy-cms.yml | rugor | — | — |
+| `DEPLOY_PATH` | same | deploy.yml (Phase 5: the site to `~/stad.tryl.es`) | rugor | — | — |

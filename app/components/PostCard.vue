@@ -1,0 +1,26 @@
+<script setup lang="ts">
+// A post in a list (Posts page, Home): image, date, title and excerpt; the whole card links.
+import type { PostSummary } from '#shared/types/wp'
+
+defineProps<{ post: PostSummary, headingLevel?: 'h2' | 'h3' }>()
+</script>
+
+<template>
+  <Card class="group relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
+    <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" class="aspect-[3/2] w-full object-cover [&_img]:aspect-[3/2] [&_img]:object-cover" />
+    <div v-else class="flex aspect-[3/2] items-center justify-center bg-glass" aria-hidden="true">
+      <span class="font-display text-4xl text-orange/60">STC</span>
+    </div>
+    <CardHeader class="gap-2 pt-5">
+      <time :datetime="post.date" class="text-sm text-muted-foreground">{{ formatDate(post.date) }}</time>
+      <component :is="headingLevel ?? 'h2'" data-slot="card-title" class="font-display text-xl leading-snug">
+        <NuxtLink :to="`/posts/${post.slug}/`" class="after:absolute after:inset-0 focus-visible:outline-none group-hover:text-orange">
+          {{ post.title }}
+        </NuxtLink>
+      </component>
+    </CardHeader>
+    <CardContent class="pb-6">
+      <p class="line-clamp-3 text-muted-foreground">{{ post.excerpt }}</p>
+    </CardContent>
+  </Card>
+</template>

@@ -1,0 +1,168 @@
+// CMS loaders: fetch from the WordPress REST API and normalize.
+// Used at build time by pages (via app/composables/useContent.ts). Every loader is memoized
+// per process, so a full static build makes a handful of requests instead of hundreds.
+
+import type { Adjacent, PageDetail, PostDetail, PostSummary, SupportLink, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
+import { addContentPlaceholders, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
+
+const memo = new Map<string, Promise<unknown>>()
+function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  if (!memo.has(key)) {
+    const p = fn().catch((e) => {
+      memo.delete(key) // don't cache failures
+      throw e
+    })
+    memo.set(key, p)
+  }
+  return memo.get(key) as Promise<T>
+}
+/** For tests. */
+export function clearCmsCache() {
+  memo.clear()
+}
+
+const api = (cmsUrl: string) => `${cmsUrl.replace(/\/$/, '')}/wp-json/wp/v2`
+
+/** Fetch every item of a collection, following X-WP-TotalPages. */
+export async function fetchAll<T>(cmsUrl: string, type: string, query: Record<string, string | number> = {}): Promise<T[]> {
+  const out: T[] = []
+  for (let page = 1; ; page++) {
+    const res = await $fetch.raw<T[]>(`${api(cmsUrl)}/${type}`, { query: { per_page: 100, page, ...query } })
+    out.push(...(res._data ?? []))
+    const total = Number(res.headers.get('x-wp-totalpages') ?? 1)
+    if (page >= total) break
+  }
+  return out
+}
+
+export { HOME_POSTS, PAGE_SLUGS, PER_PAGE } from './ids'
+
+// ---------- raw collections (memoized) ----------
+
+export const ITEM_FIELDS = 'id,slug,date,modified,title,content,excerpt,featured_image,fields,yoast_head_json,seo_noindex'
+const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date)
+export const fieldsOf = (x: { fields?: WpFields | unknown[] }): WpFields => (x.fields && !Array.isArray(x.fields) ? x.fields : {})
+
+const rawPosts = (cmsUrl: string) =>
+  once(`posts:${cmsUrl}`, async () => (await fetchAll<WpPost>(cmsUrl, 'posts', { _fields: ITEM_FIELDS })).sort(byDateDesc))
+const rawPages = (cmsUrl: string) =>
+  once(`pages:${cmsUrl}`, () => fetchAll<WpPage>(cmsUrl, 'pages', { _fields: ITEM_FIELDS }))
+
+export const MEDIA_FIELDS = 'id,alt_text,caption,media_details,source_url,mime_type,lqip'
+
+/** All media once → id → record. */
+const mediaMap = (cmsUrl: string) =>
+  once(`media:${cmsUrl}`, async () => {
+    const list = await fetchAll<WpMedia>(cmsUrl, 'media', { _fields: MEDIA_FIELDS })
+    return new Map(list.map((m) => [m.id, m]))
+  })
+
+/**
+ * What turning one raw item into page data needs besides the item itself. The build passes
+ * all media; a preview passes only what that one draft needs (shared/cms/preview.ts).
+ */
+export interface Lookups {
+  /** Media by ID (featured images, image fields, images inside body text). */
+  media: Map<number, WpMedia>
+}
+
+export const buildLookups = (cmsUrl: string) =>
+  once(`lookups:${cmsUrl}`, async (): Promise<Lookups> => ({ media: await mediaMap(cmsUrl) }))
+
+/** Body HTML: CMS links → public site, blurred placeholders around WordPress images. */
+export function contentHtml(html: string | undefined, cmsUrl: string, lk: Lookups): string {
+  return addContentPlaceholders(mapHost(html ?? '', cmsUrl), lk.media)
+}
+
+/** A link from the CMS: a path for links within the site, else the full URL. */
+export function siteLink(url: string, cmsUrl: string): { to: string, external: boolean } {
+  const mapped = mapHost(url.trim(), cmsUrl)
+  if (mapped === SITE_URL || mapped.startsWith(`${SITE_URL}/`)) {
+    const u = new URL(mapped)
+    const path = /\.[a-z0-9]+$/i.test(u.pathname) ? u.pathname : u.pathname.replace(/\/?$/, '/')
+    return { to: `${path}${u.search}${u.hash}`, external: false }
+  }
+  if (mapped.startsWith('/')) return { to: mapped, external: false }
+  return { to: mapped, external: true }
+}
+
+// ---------- posts ----------
+
+const postPath = (slug: string) => `/posts/${slug}/`
+
+export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
+  const title = decodeEntities(p.title.rendered)
+  const html = contentHtml(p.content?.rendered, cmsUrl, lk)
+  const image = p.featured_image ? toImg(lk.media.get(p.featured_image.id), cmsUrl, title) : null
+  // WordPress's automatic excerpt ends with "[…]"; a written one is used as it is.
+  const excerpt = toPlainText(p.excerpt?.rendered ?? '').replace(/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/, '…') || describe(html, 200)
+  return {
+    id: p.id,
+    slug: p.slug,
+    title,
+    date: p.date,
+    excerpt,
+    image,
+    contentHtml: html,
+    seo: yoastSeo({ title, description: describe(excerpt || html) || title, image: image?.src ?? null }, p.yoast_head_json, p.seo_noindex, postPath(p.slug), cmsUrl),
+    older: null,
+    newer: null,
+  }
+}
+
+/** All posts, newest first, with the links to the older and newer post. */
+export const loadPosts = (cmsUrl: string) =>
+  once(`posts:list:${cmsUrl}`, async (): Promise<PostDetail[]> => {
+    const [posts, lk] = await Promise.all([rawPosts(cmsUrl), buildLookups(cmsUrl)])
+    const items = posts.map((p) => postDetail(p, cmsUrl, lk))
+    const pick = (x?: PostDetail): Adjacent | null => (x ? { slug: x.slug, title: x.title } : null)
+    return items.map((n, i) => ({ ...n, older: pick(items[i + 1]), newer: pick(items[i - 1]) }))
+  })
+
+/** Posts for lists: no body text, so list pages stay small. */
+export const loadPostSummaries = (cmsUrl: string) =>
+  once(`posts:summaries:${cmsUrl}`, async (): Promise<PostSummary[]> =>
+    (await loadPosts(cmsUrl)).map(({ id, slug, title, date, excerpt, image }) => ({ id, slug, title, date, excerpt, image })))
+
+export async function loadPost(cmsUrl: string, slug: string): Promise<PostDetail | null> {
+  return (await loadPosts(cmsUrl)).find((x) => x.slug === slug) ?? null
+}
+
+// ---------- pages ----------
+
+function supportLinks(f: WpFields, cmsUrl: string): SupportLink[] {
+  const rows = Array.isArray(f.support_links) ? f.support_links : []
+  return rows
+    .filter((r) => r?.url && r?.label)
+    .map((r) => {
+      const { to, external } = siteLink(r.url!, cmsUrl)
+      return { label: r.label!.trim(), url: to, description: (r.description ?? '').trim(), external }
+    })
+}
+
+export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
+  const title = decodeEntities(p.title.rendered)
+  const html = contentHtml(p.content?.rendered, cmsUrl, lk)
+  const f = fieldsOf(p)
+  const heroId = typeof f.hero_image === 'number' ? f.hero_image : Number(f.hero_image) || 0
+  const hero = heroId ? toImg(lk.media.get(heroId), cmsUrl) : null
+  const cta = f.cta_label && f.cta_url ? { label: f.cta_label.trim(), ...siteLink(f.cta_url, cmsUrl) } : null
+  const tagline = (f.tagline ?? '').trim()
+  const path = p.slug === 'home' ? '/' : `/${p.slug}/`
+  return {
+    id: p.id,
+    slug: p.slug,
+    title,
+    contentHtml: html,
+    tagline,
+    hero,
+    cta,
+    links: supportLinks(f, cmsUrl),
+    seo: yoastSeo({ title, description: describe(`${tagline} ${html}`) || title, image: hero?.src ?? null }, p.yoast_head_json, p.seo_noindex, path, cmsUrl),
+  }
+}
+
+export async function loadPage(cmsUrl: string, slug: string): Promise<PageDetail | null> {
+  const p = (await rawPages(cmsUrl)).find((x) => x.slug === slug)
+  return p ? pageDetail(p, cmsUrl, await buildLookups(cmsUrl)) : null
+}
