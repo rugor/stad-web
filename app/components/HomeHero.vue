@@ -35,7 +35,7 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 
     <div
       v-else
-      class="home-slider relative pt-8 pb-8 md:pt-12 md:pb-10"
+      class="home-slider relative pt-4 pb-4 md:pt-6 md:pb-5"
       role="region"
       aria-roledescription="carousel"
       aria-label="Introduction and photos of the building"
@@ -63,7 +63,7 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
             :aria-label="`${i + 2} of ${count}`"
           >
             <!-- Sized from the photo's known proportions, so Flickity can place it before it loads. -->
-            <BlurImg :img="s.img" sizes="80vw" loading="lazy" class="photo-img" :style="{ '--ratio': ratio(s.img) }" />
+            <BlurImg :img="s.img" sizes="(min-width: 768px) 84vw, 80vw" loading="lazy" class="photo-img" :style="{ '--ratio': ratio(s.img) }" />
             <!-- eslint-disable-next-line vue/no-v-html -- the Media Library caption (photo credit), from the CMS -->
             <figcaption class="caption mt-2 line-clamp-2 text-left text-sm text-ink" v-html="s.captionHtml" />
           </figure>
@@ -74,15 +74,15 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
         <div class="edge pointer-events-none absolute inset-y-0 right-0 z-10 bg-linear-to-l from-orange to-orange/0" aria-hidden="true" />
 
         <!-- Arrows over the fades, level with the middle of the photos. -->
-        <Button variant="ghost" size="icon-lg" class="arrow absolute left-0 z-20 size-8 md:size-10 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:left-4" :class="!ready && 'invisible'" aria-label="Previous slide" @click="carousel?.previous()">
-          <ChevronLeft class="size-6 md:size-8" aria-hidden="true" />
+        <Button variant="ghost" size="icon-lg" class="arrow absolute left-0 z-20 size-9 md:size-12 lg:size-14 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:left-1 lg:left-4" :class="!ready && 'invisible'" aria-label="Previous slide" @click="carousel?.previous()">
+          <ChevronLeft class="size-8 md:size-10 lg:size-12" aria-hidden="true" />
         </Button>
-        <Button variant="ghost" size="icon-lg" class="arrow absolute right-0 z-20 size-8 md:size-10 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:right-4" :class="!ready && 'invisible'" aria-label="Next slide" @click="carousel?.next()">
-          <ChevronRight class="size-6 md:size-8" aria-hidden="true" />
+        <Button variant="ghost" size="icon-lg" class="arrow absolute right-0 z-20 size-9 md:size-12 lg:size-14 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:right-1 lg:right-4" :class="!ready && 'invisible'" aria-label="Next slide" @click="carousel?.next()">
+          <ChevronRight class="size-8 md:size-10 lg:size-12" aria-hidden="true" />
         </Button>
       </div>
 
-      <div class="mt-6 flex items-center justify-center" :class="!ready && 'invisible'">
+      <div class="mt-3 flex items-center justify-center" :class="!ready && 'invisible'">
         <ul class="flex items-center gap-1">
           <li v-for="i in count" :key="i">
             <button
@@ -110,9 +110,10 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 }
 @media (min-width: 768px) {
   .home-slider {
-    --cell-w: min(80vw, 72rem);
+    --cell-w: min(84vw, 80rem);
     --gap: 2rem;
-    --slide-h: 34rem;
+    /* As tall as the screen allows under the header, with room for the dots (max 44rem). */
+    --slide-h: clamp(30rem, calc(100svh - var(--header-h) - 5rem), 44rem);
   }
 }
 .home-slider :deep(.slide) {
