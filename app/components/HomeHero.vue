@@ -35,7 +35,7 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 
     <div
       v-else
-      class="home-slider relative pt-4 pb-4 md:pt-6 md:pb-5"
+      class="home-slider relative pt-2 pb-2 md:pt-3 md:pb-3"
       role="region"
       aria-roledescription="carousel"
       aria-label="Introduction and photos of the building"
@@ -82,7 +82,7 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
         </Button>
       </div>
 
-      <div class="mt-3 flex items-center justify-center" :class="!ready && 'invisible'">
+      <div class="mt-2 flex items-center justify-center" :class="!ready && 'invisible'">
         <ul class="flex items-center gap-1">
           <li v-for="i in count" :key="i">
             <button
