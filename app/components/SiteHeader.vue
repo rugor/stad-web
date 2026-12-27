@@ -1,11 +1,13 @@
 <script setup lang="ts">
-// Logo on the left, menu on the right (md and up), menu button on phones that opens the
-// off-canvas menu (layouts/default.vue). The header slides with the page when it opens.
-import { Menu, X } from 'lucide-vue-next'
+// Logo on the left, menu and search on the right (md and up); on phones the search button and
+// the menu button that opens the off-canvas menu (layouts/default.vue). The header slides with
+// the page when the menu opens.
+import { Menu, Search, X } from 'lucide-vue-next'
 
 defineProps<{ offset: string, menuOpen: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
 const route = useRoute()
+const searchOpen = useSearchOpen()
 </script>
 
 <template>
@@ -19,6 +21,7 @@ const route = useRoute()
         <SiteLogo class="h-12 md:h-14" />
       </NuxtLink>
 
+      <div class="flex items-center gap-1 md:gap-6">
       <nav class="hidden md:block" aria-label="Main">
         <ul class="flex items-center gap-8">
           <li v-for="item in MENU" :key="item.to">
@@ -36,6 +39,18 @@ const route = useRoute()
       <Button
         variant="ghost"
         size="icon-lg"
+        class="text-ink hover:bg-ink/10 hover:text-ink"
+        aria-label="Search"
+        aria-haspopup="dialog"
+        aria-controls="search-modal"
+        @click="searchOpen = true"
+      >
+        <Search class="size-6" aria-hidden="true" />
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon-lg"
         class="text-ink hover:bg-ink/10 hover:text-ink md:hidden"
         :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
         :aria-expanded="menuOpen"
@@ -45,6 +60,7 @@ const route = useRoute()
         <X v-if="menuOpen" class="size-7" />
         <Menu v-else class="size-7" />
       </Button>
+      </div>
     </div>
   </header>
 </template>

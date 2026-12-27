@@ -49,7 +49,7 @@ for (const route of expected) {
 if (existsSync(join(OUT, 'home', 'index.html'))) fail('Home page built twice: /home/')
 
 // ---- 2. Required files ----
-for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'og-default.jpg', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
+for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'og-default.jpg', 'search-index.json', 'search-body.json', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
   if (!existsSync(join(OUT, f))) fail(`missing ${f}`)
 }
 // Staging builds (NUXT_PUBLIC_NOINDEX=true) must block all crawlers; the sitemap module

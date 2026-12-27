@@ -79,7 +79,7 @@ export default defineNuxtConfig({
       crawlLinks: false,
       failOnError: true,
       // 404.html and 200.html are emitted by `nuxt generate` itself.
-      routes: ['/sitemap.xml', '/robots.txt', '/preview/'],
+      routes: ['/sitemap.xml', '/robots.txt', '/search-index.json', '/search-body.json', '/preview/'],
     },
   },
 

@@ -28,6 +28,11 @@ useHead({ bodyAttrs: { class: pageClass } })
 // Page change: plain opacity fade, the old page out then the new one in (main.css; none under
 // reduced motion). The header stays put. Scrolling and the body class wait for the new page to
 // be inserted, while still invisible (utils/pageEnter.ts).
+// The search panel's code loads the first time someone opens search.
+const searchOpen = useSearchOpen()
+const searchUsed = ref(false)
+watch(searchOpen, (v) => v && (searchUsed.value = true))
+
 const pageTransition = {
   name: 'page-fade',
   mode: 'out-in' as const,
@@ -41,4 +46,5 @@ const pageTransition = {
   <NuxtLayout>
     <NuxtPage :transition="pageTransition" />
   </NuxtLayout>
+  <LazySearchDialog v-if="searchUsed" />
 </template>
