@@ -13,7 +13,7 @@ echo "== site name, address and visibility"
 $WP option update blogname 'Stadacona Tenants Collective' --quiet
 $WP option update blogdescription '' --quiet
 $WP option update blog_public 0 --quiet
-$WP option update timezone_string 'America/Toronto' --quiet
+$WP option update timezone_string 'America/Vancouver' --quiet
 $WP option update default_comment_status closed --quiet
 $WP option update default_ping_status closed --quiet
 
@@ -25,6 +25,20 @@ for p in secure-custom-fields wordpress-seo updraftplus; do
 done
 # Starter plugins and themes WordPress ships with are not used.
 $WP plugin deactivate hello akismet --quiet 2>/dev/null || true
+
+echo "== Yoast SEO: who the site is, title separator, social profiles (the static site uses these)"
+# Yoast's JSON-LD then names the collective as an Organization (with its logo, if one is set in
+# Yoast → Settings → Site representation) and links its Instagram. "Discourage search engines"
+# above stays on: it only hides the CMS; the static site decides its own indexing.
+if $WP plugin is-active wordpress-seo; then
+  $WP eval '
+    WPSEO_Options::set("separator", "sc-pipe");
+    WPSEO_Options::set("company_or_person", "company");
+    WPSEO_Options::set("company_name", "Stadacona Tenants Collective");
+    WPSEO_Options::set("website_name", "Stadacona Tenants Collective");
+    WPSEO_Options::set("other_social_urls", ["https://www.instagram.com/stadacona.tenants.collective/"]);
+  '
+fi
 
 echo "== Home and Support pages (the site has its own routes for these slugs)"
 page_id() { $WP post list --post_type=page --name="$1" --post_status=publish,draft,private --field=ID --posts_per_page=1; }
