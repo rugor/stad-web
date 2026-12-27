@@ -1,0 +1,155 @@
+# Builds the static site from the CMS and deploys it.
+#   SITE_ENV=staging (default)  → DEPLOY_PATH = ~/stad.tryl.es, password-protected, noindex
+#   SITE_ENV=production         → DEPLOY_PATH = ~/<real domain> (later; set both together)
+# Runs on push to main, on CMS publish (incl. the admin bar's "Rebuild site") and on Run
+# workflow; no scheduled rebuild (owner, 2026-11-19).
+# Rollback: Actions → Deploy site → Run workflow on an earlier commit (content always comes
+# fresh from the CMS).
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['cms/**', 'docs/**', '**.md', '.github/workflows/deploy-cms.yml', '.github/workflows/ci.yml']
+  repository_dispatch:
+    types: [cms-publish]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Show what would change on the server without changing anything'
+        type: boolean
+        default: false
+
+# One deploy at a time. A running deploy is never cancelled mid-rsync; GitHub keeps only the
+# newest waiting run, so the latest content still wins.
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SITE_ENV: ${{ vars.SITE_ENV || 'staging' }}
+  NUXT_PUBLIC_CMS_URL: https://stadcms.tryl.es
+  NUXT_PUBLIC_NOINDEX: ${{ (vars.SITE_ENV || 'staging') == 'staging' && 'true' || 'false' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Why this run
+        run: |
+          echo "Trigger: ${{ github.event_name }}  Target: $SITE_ENV"
+          echo "CMS reason: ${{ github.event.client_payload.reason || '-' }}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check target matches environment
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -eu
+          case "$SITE_ENV:$DEPLOY_PATH" in
+            staging:*/stad.tryl.es) ;;
+            *) echo "::error::Only staging (~/stad.tryl.es) is set up; SITE_ENV=$SITE_ENV DEPLOY_PATH=$DEPLOY_PATH."; exit 1 ;;
+          esac
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+
+      - name: Build from the CMS
+        run: npm run generate
+
+      - name: Verify build (every page, SEO tags, no CMS leaks)
+        run: npm run verify
+
+      - name: Staging protection (.htaccess)
+        if: env.SITE_ENV == 'staging'
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -eu
+          AUTH_FILE="$(dirname "$DEPLOY_PATH")/stad-auth/stad.htpasswd"
+          sed "s#__AUTH_FILE__#$AUTH_FILE#" deploy/htaccess-staging | cat - .output/public/.htaccess > /tmp/htaccess
+          mv /tmp/htaccess .output/public/.htaccess
+          grep -q "Require valid-user" .output/public/.htaccess
+
+      - name: Set up SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${DEPLOY_PORT:-22}" "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Rsync to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
+        run: |
+          set -euo pipefail
+          # Never delete DreamHost-managed or verification files.
+          rsync -rlz --checksum --delete-after --delay-updates --itemize-changes $DRY \
+            --exclude='.well-known/' --exclude='.dh-*' --exclude='favicon.gif' \
+            --exclude='google*.html' --exclude='BingSiteAuth.xml' \
+            \
+            -e "ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22}" \
+            .output/public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/" | tee /tmp/rsync.log | tail -40
+          echo "Files changed: $(grep -c '^[<>c*]' /tmp/rsync.log || true)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -eu
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${DEPLOY_PORT:-22} $DEPLOY_USER@$DEPLOY_HOST"
+          # The files on the server are the ones just built.
+          test "$($SSH "md5sum < $DEPLOY_PATH/index.html" | cut -d' ' -f1)" = "$(md5sum < .output/public/index.html | cut -d' ' -f1)"
+          test "$($SSH "ls -d $DEPLOY_PATH/posts/*/ | wc -l")" -eq "$(ls -d .output/public/posts/*/ | wc -l)"
+          if [ "$SITE_ENV" = staging ]; then
+            test "$(curl -s -o /dev/null -w '%{http_code}' https://stad.tryl.es/)" = 401
+            echo "Staging is up and password-protected."
+          fi
+
+      - name: Report failure as an issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `Deploy failed (${process.env.SITE_ENV})`
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const body = `The ${process.env.SITE_ENV} deploy failed; the site was **not** changed unless the rsync step had started.\n\nRun: ${run}\nTrigger: ${context.eventName}`
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'deploy-failed' })
+            if (open.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open[0].number, body })
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['deploy-failed'] })
+
+      - name: Close failure issue
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'deploy-failed' })
+            for (const i of open) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: `Fixed by ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` })
+              await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed' })
+            }

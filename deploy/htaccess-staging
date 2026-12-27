@@ -1,0 +1,16 @@
+# ---- dev hosting only: prepended by deploy.yml while SITE_ENV=staging ----------------------
+# Password-protected and never indexed. AuthUserFile is filled in by the workflow
+# (~/stad-auth/stad.htpasswd on the server, outside the web root).
+AuthType Basic
+AuthName "Stadacona preview"
+AuthUserFile __AUTH_FILE__
+<RequireAny>
+  # The server itself may fetch the site without a password (checks run there).
+  Require ip 173.236.202.91
+  Require valid-user
+</RequireAny>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+# ---- end dev hosting -------------------------------------------------------------------------
+
