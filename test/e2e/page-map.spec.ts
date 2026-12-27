@@ -28,9 +28,12 @@ test('a page with "Show the map" on has the map under its heading: dashed outlin
   await expect(outline).toHaveAttribute('stroke-dasharray', '8 6')
   await expect(outline).toHaveAttribute('stroke', '#bd3710')
   await expect(map.getByRole('link', { name: 'OpenStreetMap' })).toBeVisible()
-  const label = map.locator('.map-label')
+  // The key under the map (not on it, so the address labels stay readable).
+  const label = p.locator('.properties-map .map-label')
   await expect(label).toHaveText('Proposed Development Site')
   await expect(label).toHaveCSS('font-family', /GT Maru/)
+  expect((await label.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height)
+  await expect(map.locator('.leaflet-tooltip')).toHaveCount(0)
   const z = await map.locator('.leaflet-map-pane').evaluate((e) => e.style.transform)
   await map.hover()
   await p.mouse.wheel(0, 300)
