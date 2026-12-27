@@ -18,7 +18,7 @@ const open = async (p: import('@playwright/test').Page, show: boolean) => {
 
 test('a page with "Show the map" on has the map under its heading: dashed outline, OpenStreetMap credit, no wheel zoom', async ({ page: p }) => {
   await open(p, true)
-  const map = p.getByRole('region', { name: /^Map: 601 and 647 Bute Street/ })
+  const map = p.getByRole('region', { name: /^Map: 601 \(Stadacona\) and 647 Bute Street/ })
   await expect(map).toBeVisible()
   const h1 = (await p.locator('h1').boundingBox())!
   const box = (await map.boundingBox())!
