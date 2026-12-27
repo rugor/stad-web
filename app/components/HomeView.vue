@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Home (pages/index.vue and /preview/ of the Home page): the name and tagline on the logo's
-// orange, the main button, the Home page's text, the latest posts and a call to support.
+// Home (pages/index.vue and /preview/ of the Home page): the window illustration with the name
+// and tagline beside it on the logo's orange, the main button, the Home page's text, the latest posts and a call to support.
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail, posts: PostSummary[] }>()
@@ -9,7 +9,9 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
 <template>
   <div>
     <section class="bg-orange text-ink">
-      <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-16 md:grid-cols-2 md:px-8 md:pt-16 md:pb-24">
+      <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-10 pb-16 md:grid-cols-2 md:gap-12 md:px-8 md:pt-16 md:pb-24">
+        <!-- The collective's window illustration (public/window.webp, cut out of the orange). -->
+        <img src="/window.webp" width="875" height="854" alt="" fetchpriority="high" class="mx-auto block h-auto w-full max-w-xs md:max-w-md" />
         <div class="space-y-6">
           <h1 class="text-4xl leading-[1.05] uppercase md:text-6xl">Stadacona Tenants Collective</h1>
           <p v-if="page.tagline" class="max-w-prose text-lg font-medium md:text-xl">{{ page.tagline }}</p>
@@ -22,7 +24,6 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
             </Button>
           </div>
         </div>
-        <BlurImg v-if="page.hero" :img="page.hero" sizes="(min-width: 768px) 50vw, 100vw" fetchpriority="high" class="overflow-hidden rounded-lg shadow-lg" />
       </div>
     </section>
 
