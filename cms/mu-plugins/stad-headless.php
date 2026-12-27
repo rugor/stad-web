@@ -20,3 +20,4 @@ require_once $stad_hl_dir . 'security.php';
 require_once $stad_hl_dir . 'rebuild.php';
 require_once $stad_hl_dir . 'preview.php';
 require_once $stad_hl_dir . 'lqip.php';
+require_once $stad_hl_dir . 'admin.php';
