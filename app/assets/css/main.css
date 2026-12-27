@@ -45,10 +45,27 @@
   --header-h: 5rem;
 }
 
+/* GT Maru (self-hosted, public/fonts). Only Medium is licensed here, so it serves every weight:
+   no faux bold on headings. */
+@font-face {
+  font-family: "GT Maru";
+  src: url("/fonts/GT-Maru-Medium.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GT Maru";
+  src: url("/fonts/GT-Maru-Medium-Oblique.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  /* Headings and menu: Nunito, loaded only at 800 (extra bold), so every use of font-display is that weight. */
-  --font-display: "Nunito", "Inter", ui-sans-serif, sans-serif;
+  /* Headings and menu: GT Maru Medium. */
+  --font-display: "GT Maru", "Inter", ui-sans-serif, sans-serif;
 
   --color-orange: var(--stad-orange);
   --color-orange-dark: var(--stad-orange-dark);
@@ -88,7 +105,7 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
   h1, h2, h3 {
-    @apply font-display font-normal tracking-wide;
+    @apply font-display font-normal;
   }
   /* No focus ring after a click or tap; it still shows for keyboard users (Tab). */
   :focus:not(:focus-visible) {
