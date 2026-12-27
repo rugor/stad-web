@@ -192,6 +192,8 @@ export interface PageDetail {
 /** stad/v1/settings: things shown on every page (Site settings in WordPress). */
 export interface SiteSettings {
   instagram: { label: string, url: string }
+  /** Null until a TikTok link is entered in Site settings. */
+  tiktok: { label: string, url: string } | null
 }
 
 export interface MenuItem {

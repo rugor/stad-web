@@ -101,7 +101,10 @@ describe('siteSettings', () => {
   it('uses the CMS values, or the defaults when missing or not a web address', async () => {
     const { siteSettings, DEFAULT_SETTINGS } = await import('../../shared/cms/load')
     expect(siteSettings(null)).toEqual(DEFAULT_SETTINGS)
-    expect(siteSettings({ instagram: { label: ' @x ', url: 'https://instagram.com/x' } })).toEqual({ instagram: { label: '@x', url: 'https://instagram.com/x' } })
+    expect(siteSettings({ instagram: { label: ' @x ', url: 'https://instagram.com/x' } })).toEqual({ instagram: { label: '@x', url: 'https://instagram.com/x' }, tiktok: null })
+    // TikTok: shown only with a web address; the handle comes from the link when no text is entered.
+    expect(siteSettings({ tiktok: { label: '', url: 'https://www.tiktok.com/@stad?lang=en' } }).tiktok).toEqual({ label: '@stad', url: 'https://www.tiktok.com/@stad?lang=en' })
+    expect(siteSettings({ tiktok: { label: 'x', url: 'javascript:alert(1)' } }).tiktok).toBeNull()
     expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
   })
 })

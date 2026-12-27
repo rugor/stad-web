@@ -5,7 +5,7 @@
  *
  *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab
  *  Support page (slug "support"): support_links (repeater: label, url, description)
- *  Site settings (admin menu):    instagram_label, instagram_url — footer and phone menu
+ *  Site settings (admin menu):    instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
  *
  * The site reads page fields from the `fields` REST field (content-model.php) and site settings
  * from GET /wp-json/stad/v1/settings (below).
@@ -82,7 +82,7 @@ add_action('acf/include_fields', function () {
 	if (!function_exists('acf_add_local_field_group')) return;
 	acf_add_local_field_group([
 		'key' => 'group_stad_settings',
-		'title' => 'Instagram',
+		'title' => 'Instagram and TikTok',
 		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'stad-settings']]],
 		'fields' => [
 			['key' => 'field_stad_instagram_label', 'name' => 'instagram_label', 'label' => 'Text', 'type' => 'text',
@@ -91,6 +91,12 @@ add_action('acf/include_fields', function () {
 			['key' => 'field_stad_instagram_url', 'name' => 'instagram_url', 'label' => 'Link', 'type' => 'url',
 				'placeholder' => STAD_HL_INSTAGRAM['url'],
 				'instructions' => 'Always opens in a new tab. Empty: ' . STAD_HL_INSTAGRAM['url']],
+			['key' => 'field_stad_tiktok_label', 'name' => 'tiktok_label', 'label' => 'TikTok text', 'type' => 'text',
+				'placeholder' => '@yourhandle',
+				'instructions' => 'Shown next to the TikTok logo in the footer. Empty: the handle from the link.'],
+			['key' => 'field_stad_tiktok_url', 'name' => 'tiktok_url', 'label' => 'TikTok link', 'type' => 'url',
+				'placeholder' => 'https://www.tiktok.com/@yourhandle',
+				'instructions' => 'Always opens in a new tab. Empty: no TikTok logo on the site.'],
 		],
 	]);
 });
@@ -103,6 +109,7 @@ function stad_hl_settings(): array {
 			'label' => $get('instagram_label') ?: STAD_HL_INSTAGRAM['label'],
 			'url' => $get('instagram_url') ?: STAD_HL_INSTAGRAM['url'],
 		],
+		'tiktok' => $get('tiktok_url') ? ['label' => $get('tiktok_label'), 'url' => $get('tiktok_url')] : null,
 	];
 }
 

@@ -221,14 +221,21 @@ export async function loadPage(cmsUrl: string, slug: string): Promise<PageDetail
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
+  tiktok: null,
 }
+
+const httpUrl = (v: unknown) => (typeof v === 'string' && /^https?:\/\//.test(v.trim()) ? v.trim() : '')
 
 /** Site settings (footer, phone menu). A missing value gets its default. */
 export function siteSettings(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
   const ig = raw?.instagram
   const url = typeof ig?.url === 'string' && /^https?:\/\//.test(ig.url.trim()) ? ig.url.trim() : DEFAULT_SETTINGS.instagram.url
   const label = typeof ig?.label === 'string' && ig.label.trim() ? ig.label.trim() : DEFAULT_SETTINGS.instagram.label
-  return { instagram: { label, url } }
+  const tt = raw?.tiktok
+  const ttUrl = httpUrl(tt?.url)
+  // No text entered: the handle from the link (tiktok.com/@name → @name).
+  const ttLabel = (typeof tt?.label === 'string' && tt.label.trim()) || ttUrl.match(/\/(@[^/?#]+)/)?.[1] || 'TikTok'
+  return { instagram: { label, url }, tiktok: ttUrl ? { label: ttLabel, url: ttUrl } : null }
 }
 
 /** Defaults only while the CMS has no settings route yet (404); any other failure fails the build. */
