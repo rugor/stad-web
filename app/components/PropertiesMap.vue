@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<{
   outline: [number, number][]
   /** Shown under the map, and as the map's accessible name. */
   caption: string
+  /** What the outline marks, shown as a key under the map (e.g. "Proposed Development Site"). */
+  label?: string
   zoom?: number
 }>(), { zoom: 18 })
 
@@ -45,7 +47,14 @@ onBeforeUnmount(() => {
 <template>
   <figure class="properties-map">
     <div ref="el" class="h-72 w-full border border-ink/15 bg-glass md:h-96" role="region" :aria-label="`Map: ${caption}`" />
-    <figcaption class="mt-2 text-sm text-muted-foreground">{{ caption }}</figcaption>
+    <figcaption class="mt-2 space-y-1">
+      <!-- The key: a dashed orange line like the outline, so nothing covers the map's labels. -->
+      <span v-if="label" class="map-label flex items-center gap-2 font-display text-sm text-ink">
+        <svg width="32" height="10" viewBox="0 0 32 10" aria-hidden="true" class="shrink-0"><line x1="0" y1="5" x2="32" y2="5" stroke="#bd3710" stroke-width="3" stroke-dasharray="8 6" /></svg>
+        {{ label }}
+      </span>
+      <span class="block text-sm text-muted-foreground">{{ caption }}</span>
+    </figcaption>
   </figure>
 </template>
 
