@@ -128,6 +128,18 @@ export function imgBlurStyle(img: Img | null | undefined): Record<string, string
   return img?.lqip ? { backgroundImage: blurBackground(img.lqip, img.width, img.height) } : undefined
 }
 
+/** Body images fill the text column (max 768 px wide): what the browser should pick from srcset. */
+export const CONTENT_IMAGE_SIZES = '(min-width: 768px) 768px, 100vw'
+
+/**
+ * WordPress gives body images `sizes="auto, (max-width: 796px) 100vw, 796px"`, sized for the
+ * image itself; on the site they fill the column, so the browser is told the column's width.
+ */
+export function contentImageSizes(html: string): string {
+  return html.replace(/<img\b[^>]*\bwp-image-\d+[^>]*>/gi, (tag) =>
+    /\ssizes=/i.test(tag) ? tag.replace(/\ssizes=(["'])[^"']*\1/i, ` sizes="${CONTENT_IMAGE_SIZES}"`) : tag)
+}
+
 /**
  * Wrap every WordPress image inside body HTML (class="wp-image-ID") with its blurred placeholder.
  * Images without a placeholder, or already wrapped, are left alone.

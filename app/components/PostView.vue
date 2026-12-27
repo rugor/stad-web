@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import type { PostDetail } from '#shared/types/wp'
 
 defineProps<{ post: PostDetail }>()
+const content = ref<HTMLElement | null>(null)
 </script>
 
 <template>
@@ -13,8 +14,15 @@ defineProps<{ post: PostDetail }>()
       <h1 class="text-3xl leading-tight md:text-5xl">{{ post.title }}</h1>
       <time :datetime="post.date" class="block text-muted-foreground">{{ formatDate(post.date) }}</time>
     </header>
-    <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 768px, 100vw" fetchpriority="high" class="mb-10 overflow-hidden rounded-lg" />
-    <ContentHtml :html="post.contentHtml" />
+    <!-- The image viewer shows the featured image first, then the images in the text. -->
+    <div ref="content" class="post-content">
+      <figure v-if="post.image" class="post-featured mb-10">
+        <BlurImg :img="post.image" sizes="(min-width: 768px) 768px, 100vw" fetchpriority="high" class="overflow-hidden rounded-lg" />
+        <figcaption v-if="post.imageCaptionHtml" class="mt-3 text-sm text-muted-foreground" v-html="post.imageCaptionHtml" />
+      </figure>
+      <ContentHtml :html="post.contentHtml" />
+    </div>
+    <PostLightbox :target="content" :content-key="`${post.image?.src ?? ''}|${post.contentHtml}`" />
 
     <template v-if="post.older || post.newer">
       <Separator class="my-12" />

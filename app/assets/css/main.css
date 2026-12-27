@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+/* The site has one (light) theme. shadcn-vue components carry dark: styles; without this they
+   switch on with the visitor's system dark mode and clash with our colours (grey buttons). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Colours from the logo: orange ground, black lettering, the window's pale glass. shadcn-vue
    components read these tokens (bg-primary, text-muted-foreground …). */
 :root {
@@ -138,6 +142,24 @@
   width: auto;
   max-width: 100%;
   margin: 0;
+}
+
+/* WordPress image blocks fill the text column (responsive), unless the editor resized them. */
+.prose figure.wp-block-image:not(.is-resized) .lqip-wrap,
+.prose figure.wp-block-image:not(.is-resized) .zoom-wrap {
+  display: block;
+  width: 100%;
+}
+.prose figure.wp-block-image:not(.is-resized) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.prose figure.wp-block-image figcaption {
+  margin-top: 0.75em;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

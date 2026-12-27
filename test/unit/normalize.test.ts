@@ -105,3 +105,31 @@ describe('siteSettings', () => {
     expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
   })
 })
+
+describe('postDetail', () => {
+  it('keeps the featured image caption (photo credit) and its alt text', async () => {
+    const { postDetail } = await import('../../shared/cms/load')
+    const media = { id: 18, source_url: 'https://stadcms.tryl.es/wp-content/uploads/a.jpg', alt_text: 'Holly Lodge', mime_type: 'image/jpeg', caption: { rendered: '<p>Tenants of Holly Lodge. Photo: Ben Nelms/CBC</p>\n' }, media_details: { width: 1024, height: 576 } }
+    const post = { id: 17, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: '', width: 0, height: 0, alt: '' } }
+    const d = postDetail(post, CMS, { media: new Map([[18, media]]), categories: new Map() })
+    expect(d.imageCaptionHtml).toBe('Tenants of Holly Lodge. Photo: Ben Nelms/CBC')
+    expect(d.image?.alt).toBe('Holly Lodge')
+  })
+})
+
+describe('postDetail featured image fallback', () => {
+  it('uses the post\'s featured_image field when the media item is hidden from REST', async () => {
+    const { postDetail } = await import('../../shared/cms/load')
+    const post = { id: 16, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', width: 1024, height: 576, alt: 'Holly Lodge' } }
+    const d = postDetail(post, CMS, { media: new Map(), categories: new Map() })
+    expect(d.image).toEqual({ src: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', srcset: '', width: 1024, height: 576, alt: 'Holly Lodge' })
+  })
+})
+
+describe('contentImageSizes', () => {
+  it('tells the browser body images fill the column', async () => {
+    const { contentImageSizes, CONTENT_IMAGE_SIZES } = await import('../../shared/utils/normalize')
+    const out = contentImageSizes('<img class="wp-image-31" srcset="a.jpg 796w" sizes="auto, (max-width: 796px) 100vw, 796px"><img src="x.jpg" sizes="50vw">')
+    expect(out).toBe(`<img class="wp-image-31" srcset="a.jpg 796w" sizes="${CONTENT_IMAGE_SIZES}"><img src="x.jpg" sizes="50vw">`)
+  })
+})
