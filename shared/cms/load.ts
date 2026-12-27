@@ -222,6 +222,7 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
     contentHtml: html,
     tagline,
     hero,
+    showMap: !!f.show_map && f.show_map !== '0',
     slides: heroSlides(f, cmsUrl, lk),
     cta,
     links: supportLinks(f, cmsUrl),
@@ -237,6 +238,11 @@ export async function loadPage(cmsUrl: string, slug: string): Promise<PageDetail
 // ---------- site settings ----------
 
 export const DEFAULT_SETTINGS: SiteSettings = {
+  menu: [
+    { label: 'Home', to: '/' },
+    { label: 'Posts', to: '/posts/' },
+    { label: 'Support', to: '/support/' },
+  ],
   instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
   tiktok: null,
 }
@@ -252,7 +258,16 @@ export function siteSettings(raw: Partial<SiteSettings> | null | undefined): Sit
   const ttUrl = httpUrl(tt?.url)
   // No text entered: the handle from the link (tiktok.com/@name → @name).
   const ttLabel = (typeof tt?.label === 'string' && tt.label.trim()) || ttUrl.match(/\/(@[^/?#]+)/)?.[1] || 'TikTok'
-  return { instagram: { label, url }, tiktok: ttUrl ? { label: ttLabel, url: ttUrl } : null }
+  // The menu: site paths only ("/", "/about/"), each with its text; nothing valid → the default.
+  const rawMenu = (raw as { menu?: unknown } | null | undefined)?.menu
+  const menu = (Array.isArray(rawMenu) ? rawMenu : [])
+    .map((m: { label?: unknown, path?: unknown }) => ({ label: typeof m?.label === 'string' ? m.label.trim() : '', to: typeof m?.path === 'string' ? m.path.trim() : '' }))
+    .filter((m) => m.label && /^\/(?:[\w-]+\/)*$/.test(m.to))
+  return {
+    menu: menu.length ? menu : DEFAULT_SETTINGS.menu,
+    instagram: { label, url },
+    tiktok: ttUrl ? { label: ttLabel, url: ttUrl } : null,
+  }
 }
 
 /** Defaults only while the CMS has no settings route yet (404); any other failure fails the build. */

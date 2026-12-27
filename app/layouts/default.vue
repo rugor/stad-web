@@ -3,6 +3,7 @@
 // and the page left by the menu's width (--menu-width, over --menu-slide), uncovering the menu.
 // A click outside it, Escape, or choosing a page closes it. From md up the menu is in the header.
 const route = useRoute()
+const { data: settings } = await useSettings() // the menu (Site settings → Menu)
 const DURATION = 350 // = --menu-slide
 const open = ref(false)
 const sliding = ref(false)
@@ -48,7 +49,7 @@ const year = new Date().getFullYear()
       aria-label="Menu"
     >
       <ul class="space-y-6">
-        <li v-for="item in MENU" :key="item.to">
+        <li v-for="item in settings.menu" :key="item.to">
           <NuxtLink
             :to="item.to"
             class="font-display text-xl tracking-wide text-white hover:text-orange aria-[current=page]:text-orange"

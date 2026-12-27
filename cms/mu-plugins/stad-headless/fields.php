@@ -5,7 +5,9 @@
  *
  *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs)
  *  Support page (slug "support"): support_links (repeater: label, url, description)
- *  Site settings (admin menu):    instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
+ *  Any page:                    show_map — the map of our buildings under the page's heading
+ *  Site settings (admin menu):    menu_items (repeater: item, label) — header and phone menu;
+ *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
  *
  * The site reads page fields from the `fields` REST field (content-model.php) and site settings
  * from GET /wp-json/stad/v1/settings (below).
@@ -61,9 +63,28 @@ add_action('acf/include_fields', function () {
 	]);
 });
 
+// Any page (not Home, which has its own layout): the map of our buildings, under the heading.
+add_action('acf/include_fields', function () {
+	if (!function_exists('acf_add_local_field_group')) return;
+	$home = (int) (get_page_by_path('home')?->ID ?? 0);
+	acf_add_local_field_group([
+		'key' => 'group_stad_page_options',
+		'title' => 'Page options',
+		'position' => 'side',
+		'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'page'], ['param' => 'page', 'operator' => '!=', 'value' => (string) $home]]],
+		'fields' => [
+			['key' => 'field_stad_show_map', 'name' => 'show_map', 'label' => 'Show the map of our buildings', 'type' => 'true_false',
+				'ui' => 1, 'default_value' => 0,
+				'instructions' => 'A map with a dashed outline around 601 and 647 Bute and 1218–1222 Melville, under the page\'s heading.'],
+		],
+	]);
+});
+
 // ---------- Site settings (one screen for things shown on every page) ----------
 
 const STAD_HL_SETTINGS = 'stad_settings'; // where SCF stores the values (options, prefixed)
+/** The menu when Site settings → Menu is empty. */
+const STAD_HL_MENU_DEFAULT = [['label' => 'Home', 'path' => '/'], ['label' => 'Posts', 'path' => '/posts/'], ['label' => 'Support', 'path' => '/support/']];
 const STAD_HL_INSTAGRAM = ['label' => '@stadacona.tenants.collective', 'url' => 'https://www.instagram.com/stadacona.tenants.collective/'];
 
 add_action('acf/init', function () {
@@ -86,6 +107,7 @@ add_action('acf/include_fields', function () {
 	acf_add_local_field_group([
 		'key' => 'group_stad_settings',
 		'title' => 'Instagram and TikTok',
+		'menu_order' => 10,
 		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'stad-settings']]],
 		'fields' => [
 			['key' => 'field_stad_instagram_label', 'name' => 'instagram_label', 'label' => 'Text', 'type' => 'text',
@@ -104,10 +126,59 @@ add_action('acf/include_fields', function () {
 	]);
 });
 
+// The menu (header on wide screens, the phone menu): one row per item, dragged into order.
+add_action('acf/include_fields', function () {
+	if (!function_exists('acf_add_local_field_group')) return;
+	acf_add_local_field_group([
+		'key' => 'group_stad_menu',
+		'title' => 'Menu',
+		'menu_order' => 0,
+		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'stad-settings']]],
+		'fields' => [
+			['key' => 'field_stad_menu_items', 'name' => 'menu_items', 'label' => 'Menu items', 'type' => 'repeater',
+				'layout' => 'table', 'button_label' => 'Add menu item', 'collapsed' => '',
+				'instructions' => 'The site menu, on wide screens and in the phone menu, in this order (drag the rows to reorder). Only published pages show. Empty: Home, Posts, Support.',
+				'sub_fields' => [
+					['key' => 'field_stad_menu_item', 'name' => 'item', 'label' => 'Page', 'type' => 'select', 'required' => 1,
+						'choices' => [], 'ui' => 0, 'return_format' => 'value'],
+					['key' => 'field_stad_menu_label', 'name' => 'label', 'label' => 'Text in the menu', 'type' => 'text',
+						'instructions' => 'Empty: the page\'s title.'],
+				]],
+		],
+	]);
+});
+
+// The "Page" choices: the Posts list, then every page (drafts marked; they show once published).
+add_filter('acf/load_field/key=field_stad_menu_item', function ($field) {
+	$field['choices'] = ['posts' => 'Posts (the list of posts)'];
+	foreach (get_pages(['post_status' => 'publish,draft,pending,private', 'sort_column' => 'menu_order,post_title']) as $p) {
+		$field['choices']["page:{$p->ID}"] = $p->post_title . ($p->post_status === 'publish' ? '' : " ({$p->post_status})");
+	}
+	return $field;
+});
+
+/** The menu as label + site path; rows whose page isn't published are left out. */
+function stad_hl_menu(): array {
+	$rows = function_exists('get_field') ? get_field('menu_items', STAD_HL_SETTINGS) : null;
+	if (!is_array($rows) || !$rows) return STAD_HL_MENU_DEFAULT;
+	$menu = [];
+	foreach ($rows as $row) {
+		$item = (string) ($row['item'] ?? '');
+		$label = trim((string) ($row['label'] ?? ''));
+		if ($item === 'posts') {
+			$menu[] = ['label' => $label ?: 'Posts', 'path' => '/posts/'];
+		} elseif (preg_match('/^page:(\d+)$/', $item, $m) && ($p = get_post((int) $m[1])) && $p->post_type === 'page' && $p->post_status === 'publish') {
+			$menu[] = ['label' => $label ?: html_entity_decode(get_the_title($p), ENT_QUOTES), 'path' => $p->post_name === 'home' ? '/' : "/{$p->post_name}/"];
+		}
+	}
+	return $menu ?: STAD_HL_MENU_DEFAULT;
+}
+
 /** Site settings with their defaults (also used by the REST route). */
 function stad_hl_settings(): array {
 	$get = fn($name) => function_exists('get_field') ? trim((string) get_field($name, STAD_HL_SETTINGS)) : '';
 	return [
+		'menu' => stad_hl_menu(),
 		'instagram' => [
 			'label' => $get('instagram_label') ?: STAD_HL_INSTAGRAM['label'],
 			'url' => $get('instagram_url') ?: STAD_HL_INSTAGRAM['url'],

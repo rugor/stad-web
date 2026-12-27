@@ -8,6 +8,7 @@ defineProps<{ offset: string, menuOpen: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
 const route = useRoute()
 const searchOpen = useSearchOpen()
+const { data: settings } = await useSettings()
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const searchOpen = useSearchOpen()
       <div class="flex items-center gap-1 md:gap-6">
       <nav class="hidden md:block" aria-label="Main">
         <ul class="flex items-center gap-8">
-          <li v-for="item in MENU" :key="item.to">
+          <li v-for="item in settings.menu" :key="item.to">
             <NuxtLink
               :to="item.to"
               class="font-display text-lg tracking-wide underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline"

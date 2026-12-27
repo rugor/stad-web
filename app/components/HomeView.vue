@@ -29,7 +29,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
 
     <section class="mx-auto max-w-3xl px-4 py-14 text-center md:py-20">
       <h2 class="mb-4 text-2xl md:text-3xl">Stand with us</h2>
-      <p class="mx-auto mb-6 max-w-prose text-muted-foreground">Supporting us doesn’t cost anything. Every signature and share helps tenants stay in their homes.</p>
+      <p class="mx-auto mb-6 max-w-prose text-muted-foreground">Supporting us doesn’t cost anything.<br>Every <strong class="font-semibold text-ink">signature</strong> and <strong class="font-semibold text-ink">share</strong> helps tenants stay in their homes.</p>
       <Button as-child size="xl">
         <NuxtLink to="/support/">Support the collective</NuxtLink>
       </Button>
