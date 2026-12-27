@@ -3,7 +3,7 @@
  * Secure Custom Fields groups, defined in code so every copy of the CMS has the same fields and
  * they can't be changed by accident in the admin (they show there as "local" groups).
  *
- *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab
+ *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs)
  *  Support page (slug "support"): support_links (repeater: label, url, description)
  *  Site settings (admin menu):    instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
  *
@@ -37,6 +37,9 @@ add_action('acf/include_fields', function () {
 			['key' => 'field_stad_cta_new_tab', 'name' => 'cta_new_tab', 'label' => 'Open in a new tab', 'type' => 'true_false',
 				'ui' => 1, 'default_value' => 0,
 				'instructions' => 'On: the link opens in a new tab. Off: it opens in the same tab.'],
+			['key' => 'field_stad_hero_slides', 'name' => 'hero_slides', 'label' => 'Slides (photos of the building)', 'type' => 'gallery',
+				'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp',
+				'instructions' => 'Shown after the name and button, as a slider (drag the photos to change their order). Each photo\'s Alternative Text describes it; its Caption is shown under it. Empty: no slider.'],
 		],
 	]);
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Home (pages/index.vue and /preview/ of the Home page): the window illustration with the name
-// and tagline beside it on the logo's orange, the main button, the Home page's text, the latest posts and a call to support.
+// Home (pages/index.vue and /preview/ of the Home page): the hero (HomeHero: the window
+// illustration, name and button, plus the building's photos as a slider when there are any),
+// the Home page's text, the latest posts and a call to support.
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail, posts: PostSummary[] }>()
@@ -8,24 +9,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
 
 <template>
   <div>
-    <section class="bg-orange text-ink">
-      <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-10 pb-16 md:grid-cols-2 md:gap-12 md:px-8 md:pt-16 md:pb-24">
-        <!-- The collective's window illustration (public/window.webp, cut out of the orange). -->
-        <img src="/window.webp" width="875" height="854" alt="" fetchpriority="high" class="mx-auto block h-auto w-full max-w-xs md:max-w-md" >
-        <div class="space-y-6">
-          <h1 class="text-4xl leading-[1.05] uppercase md:text-6xl">Stadacona Tenants Collective</h1>
-          <p v-if="page.tagline" class="max-w-prose text-lg font-medium md:text-xl">{{ page.tagline }}</p>
-          <div class="flex flex-wrap gap-4 pt-2">
-            <!-- Text, link and "Open in a new tab" from the Home page's fields. -->
-            <Button as-child variant="white" size="xl">
-              <a v-if="page.cta.newTab" :href="page.cta.to" target="_blank" rel="noopener">{{ page.cta.label }}</a>
-              <a v-else-if="page.cta.external" :href="page.cta.to">{{ page.cta.label }}</a>
-              <NuxtLink v-else :to="page.cta.to">{{ page.cta.label }}</NuxtLink>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <HomeHero :page="page" />
 
     <section v-if="page.contentHtml.trim()" class="mx-auto max-w-3xl px-4 py-12 md:py-16">
       <ContentHtml :html="page.contentHtml" />

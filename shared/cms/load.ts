@@ -2,7 +2,7 @@
 // Used at build time by pages (via app/composables/useContent.ts). Every loader is memoized
 // per process, so a full static build makes a handful of requests instead of hundreds.
 
-import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
+import type { Adjacent, Category, HeroSlide, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
 import type { SearchBodies, SearchDoc } from '../utils/search'
 import { PAGE_SLUGS as SLUGS } from './ids'
 import { addContentPlaceholders, contentImageSizes, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
@@ -123,6 +123,20 @@ export function siteLink(url: string, cmsUrl: string): { to: string, external: b
 
 const postPath = (slug: string) => `/posts/${slug}/`
 
+/** A Media Library caption as inline HTML (WordPress wraps it in one <p>). */
+const captionHtml = (media: WpMedia | undefined, cmsUrl: string) =>
+  mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
+
+/** Home slider photos, in the gallery's order; missing or non-image items are skipped. */
+export function heroSlides(f: WpFields, cmsUrl: string, lk: Lookups): HeroSlide[] {
+  const ids = Array.isArray(f.hero_slides) ? f.hero_slides.map(Number).filter(Boolean) : []
+  return ids.flatMap((id) => {
+    const media = lk.media.get(id)
+    const img = toImg(media, cmsUrl)
+    return img ? [{ img, captionHtml: captionHtml(media, cmsUrl) }] : []
+  })
+}
+
 export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
   const title = decodeEntities(p.title.rendered)
   const html = contentHtml(p.content?.rendered, cmsUrl, lk)
@@ -133,7 +147,7 @@ export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
   const image = toImg(media, cmsUrl, media?.alt_text || title)
     ?? (fi?.url ? { src: mapHost(fi.url, cmsUrl), srcset: '', width: fi.width, height: fi.height, alt: fi.alt || title } : null)
   // WordPress wraps captions in one <p>; keep the inner HTML (links, emphasis) for a <figcaption>.
-  const imageCaptionHtml = mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
+  const imageCaptionHtml = captionHtml(media, cmsUrl)
   // WordPress's automatic excerpt ends with "[…]"; a written one is used as it is.
   const excerpt = toPlainText(p.excerpt?.rendered ?? '').replace(/\s*\[(?:…|&hellip;|\.\.\.)\]\s*$/, '…') || describe(html, 200)
   const categories = (p.categories ?? []).map((id) => lk.categories.get(id)).filter((c): c is Category => !!c)
@@ -208,6 +222,7 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
     contentHtml: html,
     tagline,
     hero,
+    slides: heroSlides(f, cmsUrl, lk),
     cta,
     links: supportLinks(f, cmsUrl),
     seo: yoastSeo({ title, description: describe(`${tagline} ${html}`) || title, image: hero?.src ?? null }, p.yoast_head_json, p.seo_noindex, path, cmsUrl),
