@@ -53,14 +53,16 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
         <figure
           v-for="(s, i) in page.slides"
           :key="s.img.src"
-          class="slide photo relative overflow-hidden rounded-xl"
+          class="slide photo flex flex-col"
           role="group"
           aria-roledescription="slide"
           :aria-label="`${i + 2} of ${count}`"
         >
-          <BlurImg :img="s.img" sizes="80vw" loading="lazy" class="block h-full w-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover" />
+          <BlurImg :img="s.img" sizes="80vw" loading="lazy" class="block min-h-0 w-full flex-1 overflow-hidden object-cover [&_img]:h-full [&_img]:w-full [&_img]:object-cover" />
+          <!-- Under the photo, flush left; the space is kept when a photo has no caption, so every
+               photo is the same height. -->
           <!-- eslint-disable-next-line vue/no-v-html -- the Media Library caption (photo credit), from the CMS -->
-          <figcaption v-if="s.captionHtml" class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-md bg-paper/90 px-3 py-1.5 text-sm text-ink" v-html="s.captionHtml" />
+          <figcaption class="caption mt-2 line-clamp-2 text-left text-sm text-ink" v-html="s.captionHtml" />
         </figure>
       </FlickityCarousel>
 
@@ -116,9 +118,13 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 .home-slider :deep(.flickity-carousel:not(.flickity-enabled)) {
   padding-left: calc((100% - var(--cell-w)) / 2);
 }
+.home-slider :deep(.caption) {
+  min-height: 2.5rem; /* two lines */
+}
 .home-slider .edge {
-  /* Exactly the uncovered strip at each side: the current slide is never shaded. */
-  width: calc((100vw - var(--cell-w)) / 2);
+  /* Two thirds of the uncovered strip at each side, from the screen edge (owner: the fade's spread
+     cut by a third): the inner part of each neighbour shows unfaded; the current slide never is. */
+  width: calc((100vw - var(--cell-w)) / 2 * 0.67);
   bottom: 4.5rem; /* not over the arrows and dots */
 }
 .home-slider :deep(.flickity-viewport) {
