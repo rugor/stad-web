@@ -4,5 +4,5 @@
 </script>
 
 <template>
-  <img src="/logo.png" width="685" height="245" alt="" class="block w-auto" />
+  <img src="/logo.png" width="685" height="245" alt="" class="block w-auto" >
 </template>
