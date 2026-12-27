@@ -37,6 +37,7 @@ const head = (url, init = {}) => fetch(url, { redirect: 'manual', ...init })
 {
   const res = await fetch(`${CMS}/wp-json/stad/v1/settings`)
   const body = res.ok ? await res.json() : null
+  check('site settings: menu (stad/v1/settings)', Array.isArray(body?.menu) && body.menu.length > 0 && body.menu.every((m) => m.label && /^\//.test(m.path)), (body?.menu ?? []).map((m) => m.label).join(', '))
   check('site settings: Instagram link (stad/v1/settings)', /^https:\/\//.test(body?.instagram?.url ?? '') && !!body?.instagram?.label, `${res.status} ${body?.instagram?.label ?? ''}`)
 }
 

@@ -1,11 +1,5 @@
-// The site menu: three fixed sections (header and phone menu).
-import type { MenuItem } from '#shared/types/wp'
-
-export const MENU: MenuItem[] = [
-  { label: 'Home', to: '/' },
-  { label: 'Posts', to: '/posts/' },
-  { label: 'Support', to: '/support/' },
-]
+// The site menu comes from WordPress → Site settings → Menu (useSettings().menu; Home, Posts,
+// Support when empty). Which item is current:
 
 /** Home only on "/"; a section also on its own pages (a post marks Posts). */
 export const isNavActive = (to: string, path: string) => {

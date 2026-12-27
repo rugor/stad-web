@@ -101,10 +101,16 @@ describe('siteSettings', () => {
   it('uses the CMS values, or the defaults when missing or not a web address', async () => {
     const { siteSettings, DEFAULT_SETTINGS } = await import('../../shared/cms/load')
     expect(siteSettings(null)).toEqual(DEFAULT_SETTINGS)
-    expect(siteSettings({ instagram: { label: ' @x ', url: 'https://instagram.com/x' } })).toEqual({ instagram: { label: '@x', url: 'https://instagram.com/x' }, tiktok: null })
+    expect(siteSettings({ instagram: { label: ' @x ', url: 'https://instagram.com/x' } })).toEqual({ menu: DEFAULT_SETTINGS.menu, instagram: { label: '@x', url: 'https://instagram.com/x' }, tiktok: null })
     // TikTok: shown only with a web address; the handle comes from the link when no text is entered.
     expect(siteSettings({ tiktok: { label: '', url: 'https://www.tiktok.com/@stad?lang=en' } }).tiktok).toEqual({ label: '@stad', url: 'https://www.tiktok.com/@stad?lang=en' })
     expect(siteSettings({ tiktok: { label: 'x', url: 'javascript:alert(1)' } }).tiktok).toBeNull()
+    // The menu: in the CMS's order, site paths only; nothing usable → Home, Posts, Support.
+    const menu = (m: unknown) => siteSettings({ menu: m } as never).menu
+    expect(menu([{ label: 'About', path: '/about/' }, { label: 'Home', path: '/' }, { label: 'Bad', path: 'https://x.com/' }, { label: '', path: '/posts/' }]))
+      .toEqual([{ label: 'About', to: '/about/' }, { label: 'Home', to: '/' }])
+    expect(menu([])).toEqual(DEFAULT_SETTINGS.menu)
+    expect(menu('nope')).toEqual(DEFAULT_SETTINGS.menu)
     expect(siteSettings({ instagram: { label: '', url: 'javascript:alert(1)' } })).toEqual(DEFAULT_SETTINGS)
   })
 })

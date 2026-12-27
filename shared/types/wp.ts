@@ -26,6 +26,8 @@ export interface WpFields {
   // Home page
   tagline?: string
   hero_image?: number | false | null
+  /** Any page: show the map of our buildings under the heading. */
+  show_map?: boolean | 0 | 1 | '' | '0' | '1'
   /** Home slider photos (SCF gallery, IDs in order). */
   hero_slides?: number[] | false | null | ''
   cta_label?: string
@@ -190,6 +192,8 @@ export interface PageDetail {
   tagline: string
   /** Home: the large image. */
   hero: Img | null
+  /** The map of our buildings under the heading (Page options → "Show the map"). */
+  showMap: boolean
   /** Home: photos shown after the name and button, as a slider (empty: no slider). */
   slides: HeroSlide[]
   /** Home: the button under the name (a default when the fields are empty). */
@@ -201,6 +205,8 @@ export interface PageDetail {
 
 /** stad/v1/settings: things shown on every page (Site settings in WordPress). */
 export interface SiteSettings {
+  /** The site menu, in order (Site settings → Menu; Home, Posts, Support when empty). */
+  menu: MenuItem[]
   instagram: { label: string, url: string }
   /** Null until a TikTok link is entered in Site settings. */
   tiktok: { label: string, url: string } | null
