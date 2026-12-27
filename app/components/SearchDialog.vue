@@ -104,8 +104,8 @@ function clear() {
           name="search"
           placeholder="Search"
           autocomplete="off"
-          @keydown.esc.prevent="open = false"
           class="min-w-0 flex-1 appearance-none bg-transparent py-1 font-display text-3xl leading-tight text-ink outline-none placeholder:text-ink/50 sm:text-4xl [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+          @keydown.esc.prevent="open = false"
         >
         <button v-if="query" type="button" class="shrink-0 font-display text-sm text-ink/70 underline-offset-4 hover:text-orange hover:underline" @click="clear">
           Clear

@@ -26,6 +26,8 @@ export interface WpFields {
   // Home page
   tagline?: string
   hero_image?: number | false | null
+  /** Home slider photos (SCF gallery, IDs in order). */
+  hero_slides?: number[] | false | null | ''
   cta_label?: string
   cta_url?: string
   cta_new_tab?: boolean | 0 | 1 | '0' | '1'
@@ -173,6 +175,12 @@ export interface SupportLink {
   external: boolean
 }
 
+/** A Home slider photo: the image and its Media Library caption (HTML, may be empty). */
+export interface HeroSlide {
+  img: Img
+  captionHtml: string
+}
+
 export interface PageDetail {
   id: number
   slug: string
@@ -182,6 +190,8 @@ export interface PageDetail {
   tagline: string
   /** Home: the large image. */
   hero: Img | null
+  /** Home: photos shown after the name and button, as a slider (empty: no slider). */
+  slides: HeroSlide[]
   /** Home: the button under the name (a default when the fields are empty). */
   cta: { label: string, to: string, external: boolean, newTab: boolean }
   /** Support: the link cards. */

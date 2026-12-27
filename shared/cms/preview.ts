@@ -22,11 +22,13 @@ export type Preview =
 
 const base = (cmsUrl: string) => cmsUrl.replace(/\/$/, '')
 
-/** Media IDs used by an item: featured image, the Home image field, images in its body text. */
+/** Media IDs used by an item: featured image, the Home image and slides fields, images in its body text. */
 function mediaIds(item: WpPage): number[] {
   const ids = [...(item.content?.rendered ?? '').matchAll(/\bwp-image-(\d+)\b/g)].map((m) => Number(m[1]))
-  const hero = Number(fieldsOf(item).hero_image) || 0
-  return [...new Set([item.featured_image?.id ?? 0, hero, ...ids].filter(Boolean))]
+  const f = fieldsOf(item)
+  const hero = Number(f.hero_image) || 0
+  const slides = Array.isArray(f.hero_slides) ? f.hero_slides.map(Number) : []
+  return [...new Set([item.featured_image?.id ?? 0, hero, ...slides, ...ids].filter(Boolean))]
 }
 
 async function lookupsFor(cmsUrl: string, item: WpPage): Promise<Lookups> {

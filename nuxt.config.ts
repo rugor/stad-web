@@ -57,7 +57,8 @@ export default defineNuxtConfig({
     },
   },
 
-  css: ['~/assets/css/main.css'],
+  // Flickity's own styles (the Home slider, HomeHero.vue) before the site's.
+  css: ['flickity/css/flickity.css', '~/assets/css/main.css'],
 
   vite: {
     plugins: [tailwindcss()],
