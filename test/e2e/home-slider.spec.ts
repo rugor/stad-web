@@ -26,6 +26,15 @@ async function openHome(page: Page) {
   await expect(slider.locator('.flickity-enabled')).toBeVisible()
   return slider
 }
+/** Wait until the slider has stopped moving (Flickity animates to the chosen slide). */
+async function settled(page: Page) {
+  const x = () => page.locator('.flickity-slider').evaluate((el) => getComputedStyle(el).transform)
+  await expect.poll(async () => {
+    const a = await x()
+    await page.waitForTimeout(400)
+    return a === await x()
+  }).toBe(true)
+}
 const dot = (page: Page, n: number) => page.getByRole('button', { name: new RegExp(`^Slide ${n} of 4`) })
 
 test.describe('home slider', () => {
@@ -34,10 +43,11 @@ test.describe('home slider', () => {
     await expect(page.locator('h1')).toHaveText('Stadacona Tenants Collective')
     await expect(slider.getByRole('link', { name: 'Sign petition' })).toHaveAttribute('href', '/support/')
     await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true')
+    await settled(page)
     const vw = page.viewportSize()!.width
     // wrapAround: the last photo on the left, the first photo on the right, each partly on screen.
     const boxes = await slider.locator('.slide').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })))
-    expect(boxes.some((b) => b.right > 0 && b.left < 0)).toBe(true)
+    expect(boxes.some((b) => b.right > 0 && b.left < 0), JSON.stringify(boxes)).toBe(true)
     expect(boxes.some((b) => b.left < vw && b.right > vw)).toBe(true)
     // The fades: solid orange at the screen edge, transparent towards the middle.
     const edges = slider.locator('.edge')
@@ -54,6 +64,21 @@ test.describe('home slider', () => {
     await expect(dot(page, 2)).toHaveAttribute('aria-current', 'true')
     await expect(slider.locator('.slide.is-selected figcaption')).toHaveText('The Stadacona in 2026. (Photo: STC)')
     await expect(slider.locator('.slide.is-selected img')).toHaveAttribute('alt', 'The front of the Stadacona')
+    await settled(page)
+    // The whole photo shows, at its own proportions (1600 × 1000), with the caption under it, flush left.
+    const img = (await slider.locator('.slide.is-selected img').boundingBox())!
+    expect(Math.abs(img.width / img.height - 1.6)).toBeLessThan(0.02)
+    const cap = (await slider.locator('.slide.is-selected figcaption').boundingBox())!
+    expect(cap.y).toBeGreaterThanOrEqual(img.y + img.height)
+    expect(Math.abs(cap.x - img.x)).toBeLessThan(1)
+    await expect(slider.locator('.slide.is-selected figcaption')).toHaveCSS('text-align', 'left')
+    // The arrows sit over the fades, level with the middle of the photo, in black.
+    for (const name of ['Previous slide', 'Next slide']) {
+      const b = (await page.getByRole('button', { name }).boundingBox())!
+      expect(Math.abs(b.y + b.height / 2 - (img.y + img.height / 2))).toBeLessThan(img.height * 0.1 + 4)
+      expect(name === 'Previous slide' ? b.x + b.width <= img.x + 1 : b.x >= img.x + img.width - 1, `${name} ${JSON.stringify(b)} ${JSON.stringify(img)}`).toBe(true)
+    }
+    await expect(page.getByRole('button', { name: 'Next slide' })).toHaveCSS('color', 'rgb(17, 17, 17)')
     await dot(page, 4).click()
     await expect(dot(page, 4)).toHaveAttribute('aria-current', 'true')
     await page.getByRole('button', { name: 'Next slide' }).click()
@@ -67,7 +92,9 @@ test.describe('home slider', () => {
 })
 
 test('without slides, Home is the plain hero (no slider)', async ({ page }) => {
-  await page.goto('/')
+  await page.route(/\/wp-json\/stad\/v1\/preview/, (r) => r.fulfill({ status: 200, headers: json, body: JSON.stringify({ ...HOME, fields: { ...HOME.fields, hero_slides: false } }) }))
+  await page.goto(`/preview/?type=page&id=2&exp=9999999999&sig=${'a'.repeat(64)}`)
   await expect(page.locator('h1')).toHaveText('Stadacona Tenants Collective')
+  await expect(page.getByRole('link', { name: 'Sign petition' })).toBeVisible()
   await expect(page.locator('.home-slider')).toHaveCount(0)
 })
