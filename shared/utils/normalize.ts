@@ -3,6 +3,7 @@
 
 import type { Img, Seo, WpMedia, YoastHead } from '../types/wp'
 
+/** The public site's address: canonical URLs, sitemap, JSON-LD. Change it here (only) at go-live (docs/go-live.md). */
 export const SITE_URL = 'https://stad.tryl.es'
 
 const SITE_HOSTS = ['stad.tryl.es', 'stadcms.tryl.es']

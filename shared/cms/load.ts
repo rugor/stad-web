@@ -3,6 +3,8 @@
 // per process, so a full static build makes a handful of requests instead of hundreds.
 
 import type { Adjacent, Category, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
+import type { SearchBodies, SearchDoc } from '../utils/search'
+import { PAGE_SLUGS as SLUGS } from './ids'
 import { addContentPlaceholders, contentImageSizes, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
@@ -246,4 +248,33 @@ export const loadSettings = (cmsUrl: string) =>
       throw e
     })
     return siteSettings(raw)
+  })
+
+// ---------- search (/search-index.json, /search-body.json) ----------
+
+/**
+ * Every published post and page, for site-wide search. Items hidden from search engines in Yoast
+ * are left out of search too.
+ */
+export const loadSearch = (cmsUrl: string) =>
+  once(`search:${cmsUrl}`, async (): Promise<{ docs: SearchDoc[], bodies: SearchBodies }> => {
+    const [posts, pages, lk] = await Promise.all([loadPosts(cmsUrl), rawPages(cmsUrl), buildLookups(cmsUrl)])
+    const docs: SearchDoc[] = []
+    const bodies: SearchBodies = {}
+    for (const p of posts) {
+      if (p.seo.noindex) continue
+      const path = postPath(p.slug)
+      const names = p.categories.map((c) => c.name)
+      docs.push({ kind: 'post', path, title: p.title, excerpt: p.excerpt, meta: names.join(' '), date: p.date, terms: names })
+      bodies[path] = toPlainText(p.contentHtml)
+    }
+    for (const raw of pages) {
+      const p = pageDetail(raw, cmsUrl, lk)
+      if (p.seo.noindex) continue
+      const path = p.slug === SLUGS.home ? '/' : `/${p.slug}/`
+      const text = toPlainText(`${p.tagline} ${p.contentHtml} ${p.links.map((l) => `${l.label} ${l.description}`).join(' ')}`)
+      docs.push({ kind: 'page', path, title: p.slug === SLUGS.home ? 'Home' : p.title, excerpt: describe(text, 200), meta: '', terms: ['Page'] })
+      bodies[path] = text
+    }
+    return { docs, bodies }
   })

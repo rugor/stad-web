@@ -1,10 +1,10 @@
 import tailwindcss from '@tailwindcss/vite'
 import { discoverSite } from './build/routes'
+import { SITE_URL as siteUrl } from './shared/utils/normalize'
 
 // Where content comes from at build time: the headless WordPress at stadcms.tryl.es.
 // Override with NUXT_PUBLIC_CMS_URL (e.g. a local copy).
 const cmsUrl = (process.env.NUXT_PUBLIC_CMS_URL || 'https://stadcms.tryl.es').replace(/\/$/, '')
-const siteUrl = 'https://stad.tryl.es'
 const SITE_NAME = 'Stadacona Tenants Collective'
 
 export default defineNuxtConfig({
@@ -79,7 +79,7 @@ export default defineNuxtConfig({
       crawlLinks: false,
       failOnError: true,
       // 404.html and 200.html are emitted by `nuxt generate` itself.
-      routes: ['/sitemap.xml', '/robots.txt', '/preview/'],
+      routes: ['/sitemap.xml', '/robots.txt', '/search-index.json', '/search-body.json', '/preview/'],
     },
   },
 

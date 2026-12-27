@@ -7,6 +7,8 @@ import { SITE_URL } from '#shared/utils/normalize'
 
 export const SITE_NAME = 'Stadacona Tenants Collective'
 const DEFAULT_DESCRIPTION = 'Stadacona Tenants Collective: tenants organizing together against eviction.'
+/** Share image when a page has none of its own (no featured image, nothing in Yoast's Social tab). */
+const DEFAULT_IMAGE = { url: `${SITE_URL}/og-default.jpg`, width: 1200, height: 630, alt: SITE_NAME }
 
 interface Options {
   /** Path on the site, e.g. "/posts/our-letter/". The canonical always comes from it. */
@@ -41,9 +43,10 @@ export function useSeo(seo: MaybeRefOrGetter<Seo | null | undefined>, options: M
     ogUrl: canonical,
     ogType: () => o.value.type ?? 'website',
     ogSiteName: SITE_NAME,
-    ogImage: () => s.value?.image || undefined,
-    ogImageWidth: () => s.value?.imageWidth || undefined,
-    ogImageHeight: () => s.value?.imageHeight || undefined,
+    ogImage: () => s.value?.image || DEFAULT_IMAGE.url,
+    ogImageWidth: () => (s.value?.image ? s.value.imageWidth || undefined : DEFAULT_IMAGE.width),
+    ogImageHeight: () => (s.value?.image ? s.value.imageHeight || undefined : DEFAULT_IMAGE.height),
+    ogImageAlt: () => (s.value?.image ? undefined : DEFAULT_IMAGE.alt),
     twitterCard: 'summary_large_image',
     articlePublishedTime: () => o.value.published,
   })

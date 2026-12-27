@@ -49,7 +49,7 @@ for (const route of expected) {
 if (existsSync(join(OUT, 'home', 'index.html'))) fail('Home page built twice: /home/')
 
 // ---- 2. Required files ----
-for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
+for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'og-default.jpg', 'search-index.json', 'search-body.json', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
   if (!existsSync(join(OUT, f))) fail(`missing ${f}`)
 }
 // Staging builds (NUXT_PUBLIC_NOINDEX=true) must block all crawlers; the sitemap module
@@ -98,6 +98,8 @@ for (const file of htmlFiles(OUT)) {
   if (!title) fail(`${route}: no <title>`)
   if (/&amp;#\d+;|&#\d+;/.test(title)) fail(`${route}: undecoded entity in <title>: ${title}`)
   if (!desc) fail(`${route}: no meta description`)
+  if (/lorem ipsum/i.test(desc)) warn(`${route}: placeholder (Lorem ipsum) meta description`)
+  if (!/<meta property="og:image" content="https:\/\//.test(head)) fail(`${route}: no og:image`)
   if (dec(canonical) !== dec(`${SITE}${route}`)) fail(`${route}: canonical is "${canonical}", expected ${SITE}${route}`)
   if (body.length < 20) fail(`${route}: body has only ${body.length} chars of text`)
   // No CMS host in <head>/JSON-LD except media
@@ -113,7 +115,9 @@ for (const file of htmlFiles(OUT)) {
     if (/\/author\/|SearchAction/.test(ld)) fail(`${route}: JSON-LD has an author archive or SearchAction`)
     if (!ld.includes(`"${SITE}${route}`)) warn(`${route}: JSON-LD doesn't mention the page's own URL`)
   }
-  if (/og:image" content="https?:\/\/(?!stadcms\.tryl\.es\/wp-content\/uploads\/)/.test(head)) warn(`${route}: og:image not from the CMS uploads`)
+  // A CMS upload, or the site's default share image.
+  const ogImg = pick(head, /<meta property="og:image" content="([^"]*)"/i)
+  if (ogImg && !ogImg.startsWith('https://stadcms.tryl.es/wp-content/uploads/') && ogImg !== `${SITE}/og-default.jpg`) warn(`${route}: og:image not from the CMS uploads: ${ogImg}`)
 }
 if (pages < expected.length) fail(`only ${pages} pages built, CMS has ${expected.length} routes`)
 
