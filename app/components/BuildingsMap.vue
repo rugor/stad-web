@@ -11,5 +11,5 @@ const OUTLINE: [number, number][] = [
 </script>
 
 <template>
-  <PropertiesMap :outline="OUTLINE" caption="601 and 647 Bute Street, and 1218, 1220 and 1222 Melville Street" />
+  <PropertiesMap :outline="OUTLINE" label="Proposed Development Site" caption="601 and 647 Bute Street, and 1218, 1220 and 1222 Melville Street" />
 </template>

@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<{
   outline: [number, number][]
   /** Shown under the map, and as the map's accessible name. */
   caption: string
+  /** A label on the outline, always shown (e.g. "Proposed Development Site"). */
+  label?: string
   zoom?: number
 }>(), { zoom: 18 })
 
@@ -33,6 +35,7 @@ onMounted(async () => {
     fillOpacity: 0.08,
     interactive: false,
   }).addTo(map)
+  if (props.label) shape.bindTooltip(props.label, { permanent: true, direction: 'center', className: 'map-label', opacity: 1 }).openTooltip()
   map.fitBounds(shape.getBounds(), { padding: [48, 48], maxZoom: props.zoom })
 })
 
@@ -55,6 +58,21 @@ onBeforeUnmount(() => {
 .properties-map :deep(.leaflet-top),
 .properties-map :deep(.leaflet-bottom) {
   z-index: 1;
+}
+/* The outline's label: GT Maru on the site's cream, framed in orange. */
+.properties-map :deep(.map-label) {
+  padding: 0.25rem 0.6rem;
+  border: 2px solid #bd3710;
+  border-radius: 0;
+  background: #fbf8f4;
+  color: #111;
+  box-shadow: none;
+  font-family: "GT Maru", "Inter", sans-serif;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.properties-map :deep(.map-label::before) {
+  display: none; /* no pointer: the label sits in the middle of the outline */
 }
 .properties-map > div {
   isolation: isolate;
