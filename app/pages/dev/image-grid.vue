@@ -27,7 +27,7 @@ const { data: images } = await useAsyncData('dev:image-grid', async (): Promise<
         <h1 class="text-4xl uppercase md:text-6xl">Images (dev)</h1>
       </div>
     </section>
-    <p class="mx-auto max-w-3xl px-4 pt-10 text-muted-foreground md:pt-16">Dev only: every Media Library photo, three times. Not part of the site.</p>
+    <p class="mx-auto max-w-6xl px-4 pt-10 text-muted-foreground md:px-8 md:pt-16">Dev only: every Media Library photo, three times. Not part of the site.</p>
     <!-- As on a real page (PageView): the header's grid. -->
     <div class="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
       <ImageGrid v-if="images.length" :images="images" />
