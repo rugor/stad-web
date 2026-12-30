@@ -97,6 +97,7 @@ test.describe('unsubscribe', () => {
     await page.goto('/unsubscribe/')
     const main = page.locator('main')
     await expect(main.getByRole('heading', { name: 'Stop getting our newsletter' })).toBeVisible()
+    await expect(page.locator('#newsletter-form')).toHaveCount(0) // no sign-up form on this page
     await expect(main.getByRole('button', { name: 'Unsubscribe' })).toBeVisible()
     await main.getByRole('button', { name: 'Unsubscribe' }).click()
     await expect(main.getByRole('alert')).toHaveText('Please enter your email address.')
