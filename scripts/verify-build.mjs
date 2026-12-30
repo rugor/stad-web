@@ -69,6 +69,19 @@ for (const route of NOINDEX ? [] : expected) {
 }
 for (const p of ['/preview/', '/unsubscribe/']) if (sitemapAll.includes(p)) fail(`sitemap must not include ${p}`)
 
+// ---- Contact email: never in the built files as plain text (spam bots read them) ----
+{
+  const res = await fetch(`${CMS}/wp-json/stad/v1/settings`).catch(() => null)
+  const enc = res?.ok ? (await res.json()).contact : ''
+  if (enc) {
+    const email = Buffer.from(enc, 'base64').toString('utf8').split('').reverse().join('')
+    const leaks = []
+    const walk = (dir) => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(html|json|js|txt|xml)$/.test(n) && readFileSync(p, 'utf8').includes(email)) leaks.push(relative(OUT, p)) } }
+    walk(OUT)
+    if (leaks.length) fail(`contact email in plain text in: ${leaks.slice(0, 5).join(', ')}`)
+  }
+}
+
 // ---- 3. Per-page SEO checks (every built page) ----
 function* htmlFiles(dir) {
   for (const name of readdirSync(dir)) {

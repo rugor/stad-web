@@ -53,6 +53,7 @@ async function confirm() {
           <p v-if="state === 'error'" role="alert" class="font-display text-sm text-orange-dark">
             Something went wrong. Please try again in a moment, or enter your address below.
           </p>
+          <p v-if="state === 'error'" class="text-sm text-muted-foreground">Or email us and we’ll take you off the list: <ContactEmail compact /></p>
         </div>
         <div v-else-if="state === 'done'" key="done" class="flex max-w-2xl items-start gap-4">
           <span class="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white"><Check class="size-6" aria-hidden="true" /></span>
