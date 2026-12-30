@@ -31,6 +31,8 @@ const props = defineProps<{
   target: HTMLElement | null
   /** The body HTML; a change means a different post, so the images are collected again. */
   contentKey: string
+  /** Which images inside `target` open the viewer, in page order (default: a post's images). */
+  selector?: string
 }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -76,7 +78,7 @@ function collect() {
     return
   }
   // The post's featured image, then every image block in the text (in page order).
-  const imgs = [...root.querySelectorAll<HTMLImageElement>('.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
+  const imgs = [...root.querySelectorAll<HTMLImageElement>(props.selector || '.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
   slides.value = imgs.map((img) => ({
     src: img.getAttribute('src') ?? '',
     srcset: img.getAttribute('srcset'),
@@ -400,18 +402,18 @@ onBeforeUnmount(() => {
 
 <style>
 /* Not scoped: the image buttons live in the CMS HTML that PostView renders. */
-.post-content .lqip-wrap,
-.post-content .zoom-wrap {
+:is(.post-content, .image-grid) .lqip-wrap,
+:is(.post-content, .image-grid) .zoom-wrap {
   position: relative;
 }
 
-.post-content .zoom-wrap {
+:is(.post-content, .image-grid) .zoom-wrap {
   display: block;
   width: fit-content;
   max-width: 100%;
 }
 
-.post-content .zoom {
+:is(.post-content, .image-grid) .zoom {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -421,7 +423,7 @@ onBeforeUnmount(() => {
   background: transparent;
   cursor: zoom-in;
 }
-.post-content .zoom:focus-visible {
+:is(.post-content, .image-grid) .zoom:focus-visible {
   outline: 2px solid var(--stad-orange);
   outline-offset: 3px;
 }

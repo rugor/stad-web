@@ -5,7 +5,8 @@
  *
  *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs)
  *  Support page (slug "support"): support_links (repeater: label, url, description)
- *  Any page:                    show_map — the map of our buildings under the page's heading
+ *  Any page:                    show_map — the map of our buildings under the page's heading;
+ *                                 image_rows (repeater: label, images) — an image grid
  *  Site settings (admin menu):    menu_items (repeater: item, label) — header and phone menu;
  *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
  *
@@ -76,6 +77,26 @@ add_action('acf/include_fields', function () {
 			['key' => 'field_stad_show_map', 'name' => 'show_map', 'label' => 'Show the map of our buildings', 'type' => 'true_false',
 				'ui' => 1, 'default_value' => 0,
 				'instructions' => 'A map with a dashed outline around 601 and 647 Bute and 1218–1222 Melville, under the page\'s heading.'],
+		],
+	]);
+
+	// The image grid (e.g. the Images page): rows of photos, in order. Rows only organise the photos
+	// here; the site shows them all as one grid (row 1's photos first), each opening the viewer.
+	acf_add_local_field_group([
+		'key' => 'group_stad_image_grid',
+		'title' => 'Image grid',
+		'position' => 'normal',
+		'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'page'], ['param' => 'page', 'operator' => '!=', 'value' => (string) $home]]],
+		'fields' => [
+			['key' => 'field_stad_image_rows', 'name' => 'image_rows', 'label' => 'Image rows', 'type' => 'repeater',
+				'layout' => 'block', 'button_label' => 'Add a row', 'collapsed' => 'field_stad_image_row_label',
+				'instructions' => 'Shown under the page\'s text as one grid, in this order: row 1\'s photos first. Drag rows (and photos within a row) to reorder. Each photo\'s Alternative Text describes it; its Caption shows in the full-screen viewer. Empty: no grid.',
+				'sub_fields' => [
+					['key' => 'field_stad_image_row_label', 'name' => 'label', 'label' => 'Row name (only shown here)', 'type' => 'text',
+						'placeholder' => 'e.g. The building, Rally December 2026'],
+					['key' => 'field_stad_image_row_images', 'name' => 'images', 'label' => 'Photos', 'type' => 'gallery',
+						'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp'],
+				]],
 		],
 	]);
 });

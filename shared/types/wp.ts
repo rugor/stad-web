@@ -28,6 +28,8 @@ export interface WpFields {
   hero_image?: number | false | null
   /** Any page: show the map of our buildings under the heading. */
   show_map?: boolean | 0 | 1 | '' | '0' | '1'
+  /** Any page: rows of photos (SCF repeater of galleries), shown as one grid. */
+  image_rows?: { label?: string, images?: number[] | false | '' }[] | false | ''
   /** Home slider photos (SCF gallery, IDs in order). */
   hero_slides?: number[] | false | null | ''
   cta_label?: string
@@ -194,6 +196,8 @@ export interface PageDetail {
   hero: Img | null
   /** The map of our buildings under the heading (Page options → "Show the map"). */
   showMap: boolean
+  /** The image grid (Image rows, all rows in order; empty: no grid). */
+  gallery: HeroSlide[]
   /** Home: photos shown after the name and button, as a slider (empty: no slider). */
   slides: HeroSlide[]
   /** Home: the button under the name (a default when the fields are empty). */

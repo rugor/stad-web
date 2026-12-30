@@ -127,14 +127,24 @@ const postPath = (slug: string) => `/posts/${slug}/`
 const captionHtml = (media: WpMedia | undefined, cmsUrl: string) =>
   mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
 
-/** Home slider photos, in the gallery's order; missing or non-image items are skipped. */
-export function heroSlides(f: WpFields, cmsUrl: string, lk: Lookups): HeroSlide[] {
-  const ids = Array.isArray(f.hero_slides) ? f.hero_slides.map(Number).filter(Boolean) : []
+/** Photos by ID, in order, each with its caption; missing or non-image items are skipped. */
+function photos(ids: number[], cmsUrl: string, lk: Lookups): HeroSlide[] {
   return ids.flatMap((id) => {
     const media = lk.media.get(id)
     const img = toImg(media, cmsUrl)
     return img ? [{ img, captionHtml: captionHtml(media, cmsUrl) }] : []
   })
+}
+
+/** Home slider photos, in the gallery's order. */
+export function heroSlides(f: WpFields, cmsUrl: string, lk: Lookups): HeroSlide[] {
+  return photos(Array.isArray(f.hero_slides) ? f.hero_slides.map(Number).filter(Boolean) : [], cmsUrl, lk)
+}
+
+/** Image rows' photo IDs, row 1 first (a photo in two rows shows once). */
+export function galleryIds(f: WpFields): number[] {
+  const rows = Array.isArray(f.image_rows) ? f.image_rows : []
+  return [...new Set(rows.flatMap((r) => (Array.isArray(r?.images) ? r.images.map(Number).filter(Boolean) : [])))]
 }
 
 export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {
@@ -224,6 +234,7 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
     hero,
     showMap: !!f.show_map && f.show_map !== '0',
     slides: heroSlides(f, cmsUrl, lk),
+    gallery: photos(galleryIds(f), cmsUrl, lk),
     cta,
     links: supportLinks(f, cmsUrl),
     seo: yoastSeo({ title, description: describe(`${tagline} ${html}`) || title, image: hero?.src ?? null }, p.yoast_head_json, p.seo_noindex, path, cmsUrl),
