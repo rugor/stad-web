@@ -64,3 +64,14 @@ test('phone: Instagram is in the menu', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'Open menu' }).click()
   await expect(page.locator('#mobile-nav').getByRole('link', { name: /on Instagram/ })).toHaveAttribute('target', '_blank')
 })
+
+test('the footer lists the menu pages (and Footer links, when there are any)', async ({ page }) => {
+  await page.goto('/')
+  const header = await page.locator('header nav[aria-label="Main"] a').allTextContents()
+  const pages = page.getByRole('navigation', { name: 'Pages' })
+  const footer = (await pages.getByRole('link').allTextContents()).map((t) => t.trim())
+  if (header.length) expect(footer).toEqual(header.map((t) => t.trim()))
+  else expect(footer.length).toBeGreaterThan(0) // phones: the header menu is hidden
+  await pages.getByRole('link').last().click()
+  await expect(page.locator('h1')).toBeVisible()
+})

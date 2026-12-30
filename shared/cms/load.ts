@@ -254,6 +254,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     { label: 'Posts', to: '/posts/' },
     { label: 'Support', to: '/support/' },
   ],
+  footer: [],
   instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
   tiktok: null,
 }
@@ -269,13 +270,15 @@ export function siteSettings(raw: Partial<SiteSettings> | null | undefined): Sit
   const ttUrl = httpUrl(tt?.url)
   // No text entered: the handle from the link (tiktok.com/@name → @name).
   const ttLabel = (typeof tt?.label === 'string' && tt.label.trim()) || ttUrl.match(/\/(@[^/?#]+)/)?.[1] || 'TikTok'
-  // The menu: site paths only ("/", "/about/"), each with its text; nothing valid → the default.
-  const rawMenu = (raw as { menu?: unknown } | null | undefined)?.menu
-  const menu = (Array.isArray(rawMenu) ? rawMenu : [])
+  // The menu and footer links: site paths only ("/", "/about/"), each with its text.
+  const pages = (list: unknown) => (Array.isArray(list) ? list : [])
     .map((m: { label?: unknown, path?: unknown }) => ({ label: typeof m?.label === 'string' ? m.label.trim() : '', to: typeof m?.path === 'string' ? m.path.trim() : '' }))
     .filter((m) => m.label && /^\/(?:[\w-]+\/)*$/.test(m.to))
+  const r = raw as { menu?: unknown, footer?: unknown } | null | undefined
+  const menu = pages(r?.menu)
   return {
     menu: menu.length ? menu : DEFAULT_SETTINGS.menu,
+    footer: pages(r?.footer),
     instagram: { label, url },
     tiktok: ttUrl ? { label: ttLabel, url: ttUrl } : null,
   }

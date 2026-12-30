@@ -7,7 +7,8 @@
  *  Support page (slug "support"): support_links (repeater: label, url, description)
  *  Any page:                    show_map — the map of our buildings under the page's heading;
  *                                 image_rows (repeater: label, images) — an image grid
- *  Site settings (admin menu):    menu_items (repeater: item, label) — header and phone menu;
+ *  Site settings (admin menu):    menu_items (repeater: item, label) — header, phone menu and footer;
+ *                                 footer_items (same) — more pages, in the footer only;
  *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
  *
  * The site reads page fields from the `fields` REST field (content-model.php) and site settings
@@ -165,23 +166,34 @@ add_action('acf/include_fields', function () {
 					['key' => 'field_stad_menu_label', 'name' => 'label', 'label' => 'Text in the menu', 'type' => 'text',
 						'instructions' => 'Empty: the page\'s title.'],
 				]],
+			['key' => 'field_stad_footer_items', 'name' => 'footer_items', 'label' => 'Footer links', 'type' => 'repeater',
+				'layout' => 'table', 'button_label' => 'Add footer link', 'collapsed' => '',
+				'instructions' => 'More pages (e.g. About, Images, resources), shown in the footer only, under "More", in this order. The menu items above are in the footer too. Only published pages show. Empty: none.',
+				'sub_fields' => [
+					['key' => 'field_stad_footer_item', 'name' => 'item', 'label' => 'Page', 'type' => 'select', 'required' => 1,
+						'choices' => [], 'ui' => 0, 'return_format' => 'value'],
+					['key' => 'field_stad_footer_label', 'name' => 'label', 'label' => 'Text in the footer', 'type' => 'text',
+						'instructions' => 'Empty: the page\'s title.'],
+				]],
 		],
 	]);
 });
 
 // The "Page" choices: the Posts list, then every page (drafts marked; they show once published).
-add_filter('acf/load_field/key=field_stad_menu_item', function ($field) {
+$stad_hl_page_choices = function ($field) {
 	$field['choices'] = ['posts' => 'Posts (the list of posts)'];
 	foreach (get_pages(['post_status' => 'publish,draft,pending,private', 'sort_column' => 'menu_order,post_title']) as $p) {
 		$field['choices']["page:{$p->ID}"] = $p->post_title . ($p->post_status === 'publish' ? '' : " ({$p->post_status})");
 	}
 	return $field;
-});
+};
+add_filter('acf/load_field/key=field_stad_menu_item', $stad_hl_page_choices);
+add_filter('acf/load_field/key=field_stad_footer_item', $stad_hl_page_choices);
 
-/** The menu as label + site path; rows whose page isn't published are left out. */
-function stad_hl_menu(): array {
-	$rows = function_exists('get_field') ? get_field('menu_items', STAD_HL_SETTINGS) : null;
-	if (!is_array($rows) || !$rows) return STAD_HL_MENU_DEFAULT;
+/** A list of pages (menu_items or footer_items) as label + site path; unpublished pages are left out. */
+function stad_hl_menu(string $field = 'menu_items', array $default = STAD_HL_MENU_DEFAULT): array {
+	$rows = function_exists('get_field') ? get_field($field, STAD_HL_SETTINGS) : null;
+	if (!is_array($rows) || !$rows) return $default;
 	$menu = [];
 	foreach ($rows as $row) {
 		$item = (string) ($row['item'] ?? '');
@@ -192,7 +204,7 @@ function stad_hl_menu(): array {
 			$menu[] = ['label' => $label ?: html_entity_decode(get_the_title($p), ENT_QUOTES), 'path' => $p->post_name === 'home' ? '/' : "/{$p->post_name}/"];
 		}
 	}
-	return $menu ?: STAD_HL_MENU_DEFAULT;
+	return $menu ?: $default;
 }
 
 /** Site settings with their defaults (also used by the REST route). */
@@ -200,6 +212,7 @@ function stad_hl_settings(): array {
 	$get = fn($name) => function_exists('get_field') ? trim((string) get_field($name, STAD_HL_SETTINGS)) : '';
 	return [
 		'menu' => stad_hl_menu(),
+		'footer' => stad_hl_menu('footer_items', []),
 		'instagram' => [
 			'label' => $get('instagram_label') ?: STAD_HL_INSTAGRAM['label'],
 			'url' => $get('instagram_url') ?: STAD_HL_INSTAGRAM['url'],

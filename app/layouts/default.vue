@@ -71,11 +71,34 @@ const year = new Date().getFullYear()
       </main>
       <!-- Not on Unsubscribe: signing up right under unsubscribing would confuse. -->
       <NewsletterForm v-if="!route.path.startsWith('/unsubscribe')" />
+      <!-- Footer: the menu's pages (essential) and Site settings → Footer links (more pages). -->
       <footer class="bg-ink text-white">
-        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between md:px-8">
-          <p class="font-display tracking-wide">Stadacona Tenants Collective</p>
-          <SocialLinks class="text-white/80 [&_a:hover]:text-white" />
-          <p class="text-white/70">© {{ year }} · <NuxtLink to="/support/" class="underline-offset-4 hover:underline">Support the collective</NuxtLink></p>
+        <div class="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-6 text-sm sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr] md:px-8">
+          <div class="space-y-4">
+            <p class="font-display tracking-wide">Stadacona Tenants Collective</p>
+            <SocialLinks class="text-white/80 [&_a:hover]:text-white" />
+          </div>
+          <nav aria-labelledby="footer-pages">
+            <h2 id="footer-pages" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">Pages</h2>
+            <ul class="space-y-2">
+              <li v-for="item in settings.menu" :key="item.to">
+                <NuxtLink :to="item.to" class="text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
+              </li>
+            </ul>
+          </nav>
+          <nav v-if="settings.footer.length" aria-labelledby="footer-more">
+            <h2 id="footer-more" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">More</h2>
+            <ul class="space-y-2">
+              <li v-for="item in settings.footer" :key="item.to">
+                <NuxtLink :to="item.to" class="text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div class="mx-auto max-w-6xl px-4 md:px-8">
+          <p class="border-t border-white/10 py-5 text-sm text-white/60">
+            © {{ year }} Stadacona Tenants Collective · <NuxtLink to="/support/" class="underline-offset-4 hover:text-white hover:underline">Support the collective</NuxtLink>
+          </p>
         </div>
       </footer>
     </div>
