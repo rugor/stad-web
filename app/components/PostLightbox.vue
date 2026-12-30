@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 // clicking one opens a native <dialog> that cycles through all of them. Client-only DOM work:
 // the prerendered HTML is untouched.
 //  - Images in a link keep the link and stay out of the viewer.
-//  - PNG/GIF images have no blur wrapper (.lqip-wrap); they get a span.zoom-wrap so the button
+//  - GIF images (and any without a placeholder) have no blur wrapper (.lqip-wrap); they get a span.zoom-wrap so the button
 //    covers only the image, not the caption.
 // Same motion as the rest of the site: the viewer fades in and out like a page change
 // (--fade-page), slides change out-in with the page fade, and each photo fades in over

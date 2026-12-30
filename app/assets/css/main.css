@@ -149,6 +149,12 @@
 .lqip-js .lqip.lqip-loaded {
   opacity: 1;
 }
+/* Once the photo has loaded and faded in, drop the blur behind it, so it never shows through a
+   transparent PNG. (!important: the blur is an inline style.) */
+.lqip-wrap:has(> img.lqip-loaded) {
+  background-image: none !important;
+  transition: background-image 0s var(--fade-photo);
+}
 /* Images inside body text keep their own size: the wrapper hugs the image. */
 .prose .lqip-wrap {
   display: inline-block;
