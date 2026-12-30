@@ -8,11 +8,14 @@ import type { RouteLocationNormalized } from 'vue-router'
 import { START_LOCATION } from 'vue-router'
 import { waitForPageEnter } from '~/utils/pageEnter'
 
+/** #links land just under the fixed header (--header-h), not behind it. */
+const headerOffset = () => (import.meta.client ? Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) * 16 || 80 : 80)
+
 type Position = { left?: number, top?: number, el?: string, behavior?: ScrollBehavior }
 
 function position(to: RouteLocationNormalized, saved: Position | null): Position {
   if (saved) return saved
-  if (to.hash) return { el: to.hash, top: 0, behavior: 'instant' }
+  if (to.hash) return { el: to.hash, top: headerOffset(), behavior: 'instant' }
   return { left: 0, top: 0 }
 }
 
@@ -33,7 +36,7 @@ export default {
   scrollBehavior(to, from, saved) {
     // Same page (#links): scroll to the hash or stay put.
     if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
-      if (to.hash) return { el: to.hash, top: 0, behavior: 'smooth' }
+      if (to.hash) return { el: to.hash, top: headerOffset(), behavior: 'smooth' }
       return from.hash ? (saved ?? { left: 0, top: 0 }) : false
     }
     // First load: only restore a saved position (reload) or a #hash.

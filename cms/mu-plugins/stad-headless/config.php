@@ -15,6 +15,10 @@ defined('STAD_PREVIEW_URL') || define('STAD_PREVIEW_URL', STAD_FRONTEND_URL);
 // GitHub repository that rebuilds the site on publish (repository_dispatch).
 defined('STAD_GH_REPO') || define('STAD_GH_REPO', 'rugor/stad-web');
 
+// Stored with each sign-up (what the person agreed to; shown next to the form). Canada's anti-spam
+// law (CASL) needs a record of consent.
+defined('STAD_CONSENT_TEXT') || define('STAD_CONSENT_TEXT', 'News and updates from the Stadacona Tenants Collective by email. Unsubscribe at any time.');
+
 // Post types whose changes trigger a rebuild, and that can be previewed.
 const STAD_HL_PUBLIC_TYPES = ['post', 'page'];
 const STAD_HL_PREVIEW_TYPES = ['post', 'page'];

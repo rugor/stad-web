@@ -49,7 +49,7 @@ for (const route of expected) {
 if (existsSync(join(OUT, 'home', 'index.html'))) fail('Home page built twice: /home/')
 
 // ---- 2. Required files ----
-for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'og-default.jpg', 'search-index.json', 'search-body.json', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
+for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'logo.png', 'window.webp', 'og-default.jpg', 'search-index.json', 'search-body.json', 'unsubscribe/index.html', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest']) {
   if (!existsSync(join(OUT, f))) fail(`missing ${f}`)
 }
 // Staging builds (NUXT_PUBLIC_NOINDEX=true) must block all crawlers; the sitemap module
@@ -67,7 +67,7 @@ for (const route of NOINDEX ? [] : expected) {
   const listed = locs.has(dec(`${SITE}${route}`))
   if (hidden.has(route) ? listed : !listed) fail(hidden.has(route) ? `sitemap lists ${route}, hidden from search engines in Yoast` : `sitemap lacks ${route}`)
 }
-if (sitemapAll.includes('/preview/')) fail('sitemap must not include /preview/')
+for (const p of ['/preview/', '/unsubscribe/']) if (sitemapAll.includes(p)) fail(`sitemap must not include ${p}`)
 
 // ---- 3. Per-page SEO checks (every built page) ----
 function* htmlFiles(dir) {
@@ -91,8 +91,8 @@ for (const file of htmlFiles(OUT)) {
   const canonical = pick(html, /<link rel="canonical" href="([^"]*)"/i)
   const body = pick(html, /<div id="__nuxt">([\s\S]*?)<\/div><div id="teleports">/i).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 
-  if (route === '/preview/') {
-    if (!/<meta name="robots" content="[^"]*noindex/i.test(head)) fail('/preview/: missing robots noindex')
+  if (route === '/preview/' || route === '/unsubscribe/') {
+    if (!/<meta name="robots" content="[^"]*noindex/i.test(head)) fail(`${route}: missing robots noindex`)
     continue
   }
   if (!title) fail(`${route}: no <title>`)
