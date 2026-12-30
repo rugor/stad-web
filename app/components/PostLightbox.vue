@@ -421,7 +421,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: zoom-in;
+  cursor: pointer;
 }
 :is(.post-content, .image-grid) .zoom:focus-visible {
   outline: 2px solid var(--stad-orange);
