@@ -31,11 +31,17 @@ test('all rows in one masonry grid, in order, every photo loaded lazily at its o
   await expect(tiles(page)).toHaveCount(5)
   expect(await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute('alt')))).toEqual(['Photo 21', 'Photo 22', 'Photo 23', 'Photo 24', 'Photo 25'])
   expect(await tiles(page).evaluateAll((els) => els.every((e) => e.getAttribute('loading') === 'lazy'))).toBe(true)
-  // Isotope placed them in columns (3 from tablets up, 2 on phones), within the text column.
+  // Isotope placed them in columns (3 from tablets up, 2 on phones), on the header's grid: the
+  // grid's edges line up with the logo and the header's last button.
   const lefts = await page.locator('.image-grid .grid-item').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))])
   expect(lefts.length).toBe(page.viewportSize()!.width >= 768 ? 3 : 2)
   const grid = (await page.locator('.image-grid').boundingBox())!
-  expect(grid.width).toBeLessThanOrEqual(768)
+  const logo = (await page.getByRole('link', { name: /home$/ }).first().boundingBox())!
+  // The header's last button: Search on wide screens, the menu button on phones.
+  const right = Math.max(...await page.locator('header button:visible').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right)))
+  expect(Math.abs(grid.x - logo.x)).toBeLessThan(2)
+  expect(Math.abs(grid.x + grid.width - right)).toBeLessThan(2)
+  expect(Math.abs((await page.locator('h1').boundingBox())!.x - logo.x)).toBeLessThan(2)
   await expect(page.locator('.image-grid .grid-item').first()).toHaveCSS('position', 'absolute')
   // Tall photo stays tall: proportions kept (800 × 1200).
   const b = (await tiles(page).nth(1).boundingBox())!

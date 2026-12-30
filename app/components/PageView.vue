@@ -10,7 +10,8 @@ defineProps<{ page: PageDetail }>()
 <template>
   <article :id="`post-${page.id}`">
     <section class="bg-orange text-ink">
-      <div class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+      <!-- The header's grid: the title lines up with the logo. -->
+      <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
         <h1 class="text-4xl uppercase md:text-6xl">{{ page.title }}</h1>
       </div>
     </section>
@@ -18,8 +19,9 @@ defineProps<{ page: PageDetail }>()
       <BuildingsMap v-if="page.showMap" />
       <ContentHtml v-if="page.contentHtml.trim()" :html="page.contentHtml" />
     </div>
-    <!-- The page's image grid (Image rows), in the same column as the text. -->
-    <div v-if="page.gallery.length" class="mx-auto max-w-3xl px-4 pb-12 md:pb-16">
+    <!-- The page's image grid (Image rows), on the header's grid: from the logo's left edge to the
+         search button's right edge. -->
+    <div v-if="page.gallery.length" class="mx-auto max-w-6xl px-4 pb-12 md:px-8 md:pb-16">
       <LazyImageGrid :images="page.gallery" />
     </div>
   </article>
