@@ -70,7 +70,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    exclude: ['/preview/**'],
+    exclude: ['/preview/**', '/unsubscribe/**'],
   },
 
   nitro: {
@@ -80,7 +80,7 @@ export default defineNuxtConfig({
       crawlLinks: false,
       failOnError: true,
       // 404.html and 200.html are emitted by `nuxt generate` itself.
-      routes: ['/sitemap.xml', '/robots.txt', '/search-index.json', '/search-body.json', '/preview/'],
+      routes: ['/sitemap.xml', '/robots.txt', '/search-index.json', '/search-body.json', '/preview/', '/unsubscribe/'],
     },
   },
 

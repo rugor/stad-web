@@ -13,7 +13,7 @@ const props = withDefaults(defineProps<{
   /** What the outline marks, shown as a key under the map (e.g. "Proposed Development Site"). */
   label?: string
   zoom?: number
-}>(), { zoom: 18 })
+}>(), { zoom: 18, label: '' })
 
 const el = ref<HTMLElement>()
 let map: import('leaflet').Map | null = null

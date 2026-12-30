@@ -69,6 +69,7 @@ const year = new Date().getFullYear()
       <main class="flex-1">
         <slot />
       </main>
+      <NewsletterForm />
       <footer class="bg-ink text-white">
         <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p class="font-display tracking-wide">Stadacona Tenants Collective</p>
