@@ -214,6 +214,8 @@ export interface SiteSettings {
   /** More pages, in the footer only (Site settings → Footer links; none when empty). */
   footer: MenuItem[]
   instagram: { label: string, url: string }
+  /** The contact email, encoded (shared/utils/contact.ts); '' when none is set. Never plain text. */
+  contact: string
   /** Null until a TikTok link is entered in Site settings. */
   tiktok: { label: string, url: string } | null
 }

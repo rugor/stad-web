@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Support (pages/support.vue and /preview/): the page's text, then one card per link from the
-// Support page's "Support links" (petition, contact …).
+// Support page's "Support links" (petition, contact …), then "Contact us" (the contact email).
 import { ArrowUpRight } from 'lucide-vue-next'
 import type { PageDetail } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail }>()
+
+const { data: settings } = await useSettings()
 </script>
 
 <template>
@@ -32,6 +34,12 @@ defineProps<{ page: PageDetail }>()
           </Card>
         </li>
       </ul>
+      <!-- Contact (Site settings → Contact email); hidden from scrapers until clicked. -->
+      <section v-if="settings.contact" aria-labelledby="contact-heading" class="space-y-3">
+        <h2 id="contact-heading" class="text-2xl md:text-3xl">Contact us</h2>
+        <p class="text-muted-foreground">Questions, press, or want to get involved? Email the collective.</p>
+        <ContactEmail />
+      </section>
     </div>
   </div>
 </template>

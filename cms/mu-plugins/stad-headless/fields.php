@@ -9,7 +9,8 @@
  *                                 image_rows (repeater: label, images) — an image grid
  *  Site settings (admin menu):    menu_items (repeater: item, label) — header, phone menu and footer;
  *                                 footer_items (same) — more pages, in the footer only;
- *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu
+ *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu;
+ *                                 contact_email — the Support page's "Contact us" (sent to the site encoded)
  *
  * The site reads page fields from the `fields` REST field (content-model.php) and site settings
  * from GET /wp-json/stad/v1/settings (below).
@@ -127,6 +128,16 @@ add_action('acf/init', function () {
 add_action('acf/include_fields', function () {
 	if (!function_exists('acf_add_local_field_group')) return;
 	acf_add_local_field_group([
+		'key' => 'group_stad_contact',
+		'title' => 'Contact email',
+		'menu_order' => 5,
+		'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'stad-settings']]],
+		'fields' => [
+			['key' => 'field_stad_contact_email', 'name' => 'contact_email', 'label' => 'Contact email', 'type' => 'email',
+				'instructions' => 'Shown on the Support page ("Contact us") and on Unsubscribe if something goes wrong. Kept from spam bots: the site only shows it after a visitor clicks "Show email address", and it is never in the page\'s source. Empty: no contact email.'],
+		],
+	]);
+	acf_add_local_field_group([
 		'key' => 'group_stad_settings',
 		'title' => 'Instagram and TikTok',
 		'menu_order' => 10,
@@ -218,6 +229,9 @@ function stad_hl_settings(): array {
 			'url' => $get('instagram_url') ?: STAD_HL_INSTAGRAM['url'],
 		],
 		'tiktok' => $get('tiktok_url') ? ['label' => $get('tiktok_label'), 'url' => $get('tiktok_url')] : null,
+		// Never sent as plain text (the site decodes it in the visitor's browser on a click): the
+		// address reversed, then base64. Keeps it out of the site's files and payloads for scrapers.
+		'contact' => is_email($get('contact_email')) ? base64_encode(strrev($get('contact_email'))) : '',
 	];
 }
 

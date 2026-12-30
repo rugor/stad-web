@@ -255,6 +255,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     { label: 'Support', to: '/support/' },
   ],
   footer: [],
+  contact: '',
   instagram: { label: '@stadacona.tenants.collective', url: 'https://www.instagram.com/stadacona.tenants.collective/' },
   tiktok: null,
 }
@@ -274,11 +275,13 @@ export function siteSettings(raw: Partial<SiteSettings> | null | undefined): Sit
   const pages = (list: unknown) => (Array.isArray(list) ? list : [])
     .map((m: { label?: unknown, path?: unknown }) => ({ label: typeof m?.label === 'string' ? m.label.trim() : '', to: typeof m?.path === 'string' ? m.path.trim() : '' }))
     .filter((m) => m.label && /^\/(?:[\w-]+\/)*$/.test(m.to))
-  const r = raw as { menu?: unknown, footer?: unknown } | null | undefined
+  const r = raw as { menu?: unknown, footer?: unknown, contact?: unknown } | null | undefined
+  const contact = r?.contact
   const menu = pages(r?.menu)
   return {
     menu: menu.length ? menu : DEFAULT_SETTINGS.menu,
     footer: pages(r?.footer),
+    contact: typeof contact === 'string' && /^[A-Za-z0-9+/=]{4,400}$/.test(contact) ? contact : '', // encoded, never plain
     instagram: { label, url },
     tiktok: ttUrl ? { label: ttLabel, url: ttUrl } : null,
   }
