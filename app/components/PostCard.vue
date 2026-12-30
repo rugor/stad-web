@@ -8,8 +8,9 @@ defineProps<{ post: PostSummary, headingLevel?: 'h2' | 'h3' }>()
 <template>
   <Card class="group relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
     <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" class="aspect-[3/2] w-full object-cover [&_img]:aspect-[3/2] [&_img]:object-cover" />
-    <div v-else class="flex aspect-[3/2] items-center justify-center bg-glass" aria-hidden="true">
-      <span class="font-display text-4xl text-orange/60">STC</span>
+    <!-- No featured image: the window illustration from Home's hero, small, on the logo's orange. -->
+    <div v-else class="flex aspect-[3/2] items-center justify-center bg-orange" aria-hidden="true">
+      <img src="/window.webp" width="875" height="854" alt="" loading="lazy" class="h-3/5 w-auto">
     </div>
     <CardHeader class="gap-2 pt-5">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
