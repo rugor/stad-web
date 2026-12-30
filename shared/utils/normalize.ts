@@ -93,12 +93,13 @@ export function toImg(media: WpMedia | undefined, cmsUrl: string, alt?: string):
 // ---------- blur-up placeholders ----------
 
 /**
- * The CMS's tiny placeholder for a media item, if it's worth showing. PNG and GIF are skipped:
- * they're often cut-outs with transparency, where the blur would stay visible behind them.
+ * The CMS's tiny placeholder for a media item, if it's worth showing. GIF is skipped (often
+ * animated). PNGs get one too (photos are often uploaded as PNG screenshots): the blur is removed
+ * once the photo has loaded (main.css), so it never shows through a transparent PNG.
  */
 export function placeholderOf(media: WpMedia | undefined): string | null {
   if (!media?.lqip || !media.lqip.startsWith('data:image/')) return null
-  return /^image\/(png|gif)$/.test(media.mime_type ?? '') ? null : media.lqip
+  return media.mime_type === 'image/gif' ? null : media.lqip
 }
 
 /**

@@ -4,7 +4,7 @@
 
 import type { PageDetail, PostDetail, WpCategory, WpMedia, WpPage } from '../types/wp'
 import { decodeEntities } from '../utils/normalize'
-import { fieldsOf, MEDIA_FIELDS, pageDetail, postDetail, type Lookups } from './load'
+import { fieldsOf, galleryIds, MEDIA_FIELDS, pageDetail, postDetail, type Lookups } from './load'
 
 export const PREVIEW_TYPES = ['post', 'page'] as const
 export type PreviewType = typeof PREVIEW_TYPES[number]
@@ -28,7 +28,7 @@ function mediaIds(item: WpPage): number[] {
   const f = fieldsOf(item)
   const hero = Number(f.hero_image) || 0
   const slides = Array.isArray(f.hero_slides) ? f.hero_slides.map(Number) : []
-  return [...new Set([item.featured_image?.id ?? 0, hero, ...slides, ...ids].filter(Boolean))]
+  return [...new Set([item.featured_image?.id ?? 0, hero, ...slides, ...galleryIds(f), ...ids].filter(Boolean))]
 }
 
 async function lookupsFor(cmsUrl: string, item: WpPage): Promise<Lookups> {

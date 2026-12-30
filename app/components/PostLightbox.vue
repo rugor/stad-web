@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 // clicking one opens a native <dialog> that cycles through all of them. Client-only DOM work:
 // the prerendered HTML is untouched.
 //  - Images in a link keep the link and stay out of the viewer.
-//  - PNG/GIF images have no blur wrapper (.lqip-wrap); they get a span.zoom-wrap so the button
+//  - GIF images (and any without a placeholder) have no blur wrapper (.lqip-wrap); they get a span.zoom-wrap so the button
 //    covers only the image, not the caption.
 // Same motion as the rest of the site: the viewer fades in and out like a page change
 // (--fade-page), slides change out-in with the page fade, and each photo fades in over
@@ -31,6 +31,8 @@ const props = defineProps<{
   target: HTMLElement | null
   /** The body HTML; a change means a different post, so the images are collected again. */
   contentKey: string
+  /** Which images inside `target` open the viewer, in page order (default: a post's images). */
+  selector?: string
 }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -76,7 +78,7 @@ function collect() {
     return
   }
   // The post's featured image, then every image block in the text (in page order).
-  const imgs = [...root.querySelectorAll<HTMLImageElement>('.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
+  const imgs = [...root.querySelectorAll<HTMLImageElement>(props.selector || '.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
   slides.value = imgs.map((img) => ({
     src: img.getAttribute('src') ?? '',
     srcset: img.getAttribute('srcset'),
@@ -400,18 +402,18 @@ onBeforeUnmount(() => {
 
 <style>
 /* Not scoped: the image buttons live in the CMS HTML that PostView renders. */
-.post-content .lqip-wrap,
-.post-content .zoom-wrap {
+:is(.post-content, .image-grid) .lqip-wrap,
+:is(.post-content, .image-grid) .zoom-wrap {
   position: relative;
 }
 
-.post-content .zoom-wrap {
+:is(.post-content, .image-grid) .zoom-wrap {
   display: block;
   width: fit-content;
   max-width: 100%;
 }
 
-.post-content .zoom {
+:is(.post-content, .image-grid) .zoom {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -419,9 +421,9 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: zoom-in;
+  cursor: pointer;
 }
-.post-content .zoom:focus-visible {
+:is(.post-content, .image-grid) .zoom:focus-visible {
   outline: 2px solid var(--stad-orange);
   outline-offset: 3px;
 }

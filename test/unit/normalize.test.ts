@@ -53,8 +53,9 @@ describe('toImg / placeholderOf', () => {
       lqip: 'data:image/webp;base64,AAAA',
     })
   })
-  it('skips placeholders for PNG and GIF (transparency)', () => {
-    expect(placeholderOf({ ...media, mime_type: 'image/png' })).toBeNull()
+  it('gives PNGs a placeholder too, but not GIFs', () => {
+    expect(placeholderOf({ ...media, mime_type: 'image/png' })).toBe('data:image/webp;base64,AAAA')
+    expect(placeholderOf({ ...media, mime_type: 'image/gif' })).toBeNull()
   })
 })
 
