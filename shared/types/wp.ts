@@ -211,6 +211,8 @@ export interface PageDetail {
 export interface SiteSettings {
   /** The site menu, in order (Site settings → Menu; Home, Posts, Support when empty). */
   menu: MenuItem[]
+  /** More pages, in the footer only (Site settings → Footer links; none when empty). */
+  footer: MenuItem[]
   instagram: { label: string, url: string }
   /** Null until a TikTok link is entered in Site settings. */
   tiktok: { label: string, url: string } | null
