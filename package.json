@@ -18,7 +18,8 @@
     "check:cms": "node scripts/check-cms.mjs",
     "verify": "node scripts/verify-build.mjs",
     "serve": "node scripts/serve-static.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy:local": "bash scripts/deploy-local.sh"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
