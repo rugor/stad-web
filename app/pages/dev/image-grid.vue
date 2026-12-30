@@ -28,8 +28,8 @@ const { data: images } = await useAsyncData('dev:image-grid', async (): Promise<
       </div>
     </section>
     <p class="mx-auto max-w-3xl px-4 pt-10 text-muted-foreground md:pt-16">Dev only: every Media Library photo, three times. Not part of the site.</p>
-    <!-- As on a real page (PageView): the full width of the screen. -->
-    <div class="px-4 py-10 md:px-8 md:py-16">
+    <!-- As on a real page (PageView): the text column. -->
+    <div class="mx-auto max-w-3xl px-4 py-10 md:py-16">
       <ImageGrid v-if="images.length" :images="images" />
     </div>
   </div>

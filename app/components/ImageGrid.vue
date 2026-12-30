@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // An image grid (a page's "Image rows" in WordPress, all rows in order): a masonry layout by
-// Isotope (IsotopeGrid.vue, as on russellgordon.com), 2 columns on phones, 3 on tablets, 4 wide.
+// Isotope (IsotopeGrid.vue, as on russellgordon.com), in the page's text column: 2 columns on
+// phones, 3 from tablets up.
 // Every photo opens the full-screen viewer (PostLightbox), which cycles through all of them.
 // Quick to load: photos load lazily (the browser fetches each as it nears the screen) and fade in
 // over their blurred placeholder; each tile keeps its photo's proportions, so the layout is right
@@ -28,7 +29,7 @@ const ratio = (p: HeroSlide) => (p.img.width && p.img.height ? `${p.img.width} /
       <figure v-for="(p, i) in images" :key="p.img.src" class="grid-item">
         <BlurImg
           :img="p.img"
-          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+          sizes="(min-width: 768px) 256px, 50vw"
           loading="lazy"
           :fetchpriority="i < 4 ? 'high' : 'low'"
           class="tile block w-full"
@@ -55,11 +56,6 @@ const ratio = (p: HeroSlide) => (p.img.width && p.img.height ? `${p.img.width} /
     --gap: 1rem;
   }
 }
-@media (min-width: 1024px) {
-  .image-grid {
-    --cols: 4;
-  }
-}
 .grid-sizer,
 .grid-item {
   width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
@@ -83,5 +79,9 @@ const ratio = (p: HeroSlide) => (p.img.width && p.img.height ? `${p.img.width} /
 }
 .image-grid :deep(img.tile) {
   height: auto;
+}
+/* No outline on the photos (also when focus comes back from the viewer). */
+.image-grid :deep(.zoom:focus-visible) {
+  outline: none;
 }
 </style>

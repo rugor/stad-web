@@ -18,8 +18,8 @@ defineProps<{ page: PageDetail }>()
       <BuildingsMap v-if="page.showMap" />
       <ContentHtml v-if="page.contentHtml.trim()" :html="page.contentHtml" />
     </div>
-    <!-- The page's image grid (Image rows), the full width of the screen. -->
-    <div v-if="page.gallery.length" class="px-4 pb-12 md:px-8 md:pb-16">
+    <!-- The page's image grid (Image rows), in the same column as the text. -->
+    <div v-if="page.gallery.length" class="mx-auto max-w-3xl px-4 pb-12 md:pb-16">
       <LazyImageGrid :images="page.gallery" />
     </div>
   </article>

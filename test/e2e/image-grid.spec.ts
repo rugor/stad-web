@@ -31,9 +31,11 @@ test('all rows in one masonry grid, in order, every photo loaded lazily at its o
   await expect(tiles(page)).toHaveCount(5)
   expect(await tiles(page).evaluateAll((els) => els.map((e) => e.getAttribute('alt')))).toEqual(['Photo 21', 'Photo 22', 'Photo 23', 'Photo 24', 'Photo 25'])
   expect(await tiles(page).evaluateAll((els) => els.every((e) => e.getAttribute('loading') === 'lazy'))).toBe(true)
-  // Isotope placed them in columns (4 wide on desktop, 2 on phones).
+  // Isotope placed them in columns (3 from tablets up, 2 on phones), within the text column.
   const lefts = await page.locator('.image-grid .grid-item').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))])
-  expect(lefts.length).toBe(page.viewportSize()!.width >= 1024 ? 4 : 2)
+  expect(lefts.length).toBe(page.viewportSize()!.width >= 768 ? 3 : 2)
+  const grid = (await page.locator('.image-grid').boundingBox())!
+  expect(grid.width).toBeLessThanOrEqual(768)
   await expect(page.locator('.image-grid .grid-item').first()).toHaveCSS('position', 'absolute')
   // Tall photo stays tall: proportions kept (800 × 1200).
   const b = (await tiles(page).nth(1).boundingBox())!
