@@ -39,9 +39,9 @@ export const newsletterTypedSchema = {
 export const subscribeUrl = (cmsUrl: string) => `${cmsUrl.replace(/\/$/, '')}/wp-json/stad/v1/subscribe`
 export const unsubscribeUrl = (cmsUrl: string) => `${cmsUrl.replace(/\/$/, '')}/wp-json/stad/v1/unsubscribe`
 
-/** What to tell the visitor when the CMS refuses or can't be reached. */
-export function subscribeErrorMessage(status: number | undefined): string {
+/** What to tell the visitor when the CMS refuses or can't be reached ("signed up", "unsubscribed"). */
+export function subscribeErrorMessage(status: number | undefined, done = 'signed up'): string {
   if (status === 400) return 'Please enter a valid email address, like name@example.com.'
   if (status === 429) return 'Too many tries from this connection. Please wait a few minutes and try again.'
-  return 'Something went wrong and you weren’t signed up. Please try again in a moment.'
+  return `Something went wrong and you weren’t ${done}. Please try again in a moment.`
 }

@@ -137,6 +137,20 @@ function stad_hl_subs_unsubscribe_token(string $token): bool {
 	return true;
 }
 
+/**
+ * From the form on /unsubscribe/ (an address typed in). The address goes on the Unsubscribed list
+ * whether or not it was subscribed, so it is never added later (e.g. by an import).
+ */
+function stad_hl_subs_unsubscribe_email(string $email): void {
+	if (stad_hl_subs_insert($email, 'unsubscribed', '/unsubscribe/', 'Unsubscribed with the form on ' . gmdate('Y-m-d'))) {
+		return;
+	}
+	$row = stad_hl_subs_find($email);
+	if ($row && $row['status'] !== 'unsubscribed') {
+		stad_hl_subs_set_status((int) $row['id'], 'unsubscribed');
+	}
+}
+
 function stad_hl_subs_unsubscribe_url(string $token): string {
 	return untrailingslashit(STAD_FRONTEND_URL) . '/unsubscribe/?t=' . $token;
 }
