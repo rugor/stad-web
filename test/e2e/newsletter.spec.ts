@@ -91,9 +91,30 @@ test.describe('unsubscribe', () => {
     await expect(page.getByText('You’re unsubscribed')).toBeVisible()
     expect(token).toBe(TOKEN)
   })
-  test('without a link it explains where to find one', async ({ page }) => {
+  test('without a link: a form takes the address, checks it, and unsubscribes it', async ({ page }) => {
+    const sent: string[] = []
+    await page.route(/\/stad\/v1\/unsubscribe/, (r) => { sent.push(r.request().postData() ?? ''); return r.fulfill({ status: 200, headers: json, body: '{"ok":true}' }) })
     await page.goto('/unsubscribe/')
-    await expect(page.getByText(/use the unsubscribe link/)).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Unsubscribe' })).toHaveCount(0)
+    const main = page.locator('main')
+    await expect(main.getByRole('heading', { name: 'Stop getting our newsletter' })).toBeVisible()
+    await expect(page.locator('#newsletter-form')).toHaveCount(0) // no sign-up form on this page
+    await expect(main.getByRole('button', { name: 'Unsubscribe' })).toBeVisible()
+    await main.getByRole('button', { name: 'Unsubscribe' }).click()
+    await expect(main.getByRole('alert')).toHaveText('Please enter your email address.')
+    expect(sent).toHaveLength(0)
+    await main.getByLabel('Email address').fill('friend@example.com')
+    await main.getByRole('button', { name: 'Unsubscribe' }).click()
+    await expect(main.getByRole('status')).toContainText('You’re unsubscribed.')
+    const body = new URLSearchParams(sent[0])
+    expect(body.get('emailAddress')).toBe('friend@example.com')
+    expect(body.get('token')).toBeNull()
+    await expect(main.getByRole('button', { name: 'Unsubscribe another address' })).toBeFocused()
+  })
+
+  test('the title and the form line up with the header (logo)', async ({ page }) => {
+    await page.goto('/unsubscribe/')
+    const logo = (await page.getByRole('link', { name: /home$/ }).first().boundingBox())!
+    expect(Math.abs((await page.locator('h1').boundingBox())!.x - logo.x)).toBeLessThan(2)
+    expect(Math.abs((await page.locator('main h2').boundingBox())!.x - logo.x)).toBeLessThan(2)
   })
 })

@@ -3,7 +3,8 @@
  * Newsletter REST routes (the list itself: subscribers.php).
  *
  *  POST /wp-json/stad/v1/subscribe    public; emailAddress (or email), source_path, honeypot website
- *  POST /wp-json/stad/v1/unsubscribe  public; token (from the email's unsubscribe link)
+ *  POST /wp-json/stad/v1/unsubscribe  public; token (from the email's unsubscribe link), or
+ *                                       emailAddress (the form on /unsubscribe/); honeypot website
  *  GET  /wp-json/stad/v1/export       CSV for SerialMailer; Basic auth with an Application Password
  *
  * Replies never reveal whether an address or token is on the list.
@@ -89,8 +90,22 @@ function stad_hl_unsubscribe(WP_REST_Request $req) {
 	if (stad_hl_subs_limited('unsub', 20)) {
 		return new WP_Error('stad_rate_limited', 'Too many attempts. Please try again later.', ['status' => 429]);
 	}
-	stad_hl_subs_unsubscribe_token(strtolower(trim((string) $req->get_param('token'))));
-	return ['ok' => true]; // also for unknown tokens: no probing the list
+	// Honeypot (the form's hidden field): pretend success, change nothing.
+	if (trim((string) $req->get_param('website')) !== '') {
+		return ['ok' => true];
+	}
+	$token = strtolower(trim((string) $req->get_param('token')));
+	if ($token !== '') {
+		stad_hl_subs_unsubscribe_token($token);
+	} else {
+		// The form on /unsubscribe/: an address typed in.
+		$email = stad_hl_subs_email((string) ($req->get_param('emailAddress') ?? $req->get_param('email') ?? ''));
+		if (!$email) {
+			return new WP_Error('stad_invalid_email', 'Please enter a valid email', ['status' => 400]);
+		}
+		stad_hl_subs_unsubscribe_email($email);
+	}
+	return ['ok' => true]; // the same reply whether or not the token or address was on the list
 }
 
 // A refused export says how to sign in (WWW-Authenticate), so SerialMailer knows to ask for the
