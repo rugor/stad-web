@@ -47,7 +47,8 @@ export default defineNuxtConfig({
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/site.webmanifest' },
+        // use-credentials: browsers fetch the manifest without the staging password otherwise (401).
+        { rel: 'manifest', href: '/site.webmanifest', crossorigin: 'use-credentials' },
         { rel: 'preload', href: '/fonts/GT-Maru-Medium.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
