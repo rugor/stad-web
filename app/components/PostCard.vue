@@ -10,7 +10,7 @@ defineProps<{ post: PostSummary, headingLevel?: 'h2' | 'h3' }>()
     <BlurImg v-if="post.image" :img="post.image" sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" class="aspect-[3/2] w-full object-cover [&_img]:aspect-[3/2] [&_img]:object-cover" />
     <!-- No featured image: the window illustration from Home's hero, small, on the logo's orange. -->
     <div v-else class="flex aspect-[3/2] items-center justify-center bg-orange" aria-hidden="true">
-      <BlurImg :img="WINDOW_IMG" loading="lazy" class="aspect-[875/855] h-3/5 [&_img]:h-full [&_img]:w-auto" />
+      <BlurImg :img="WINDOW_IMG" loading="lazy" class="aspect-[896/874] h-3/5 [&_img]:h-full [&_img]:w-auto" />
     </div>
     <CardHeader class="gap-2 pt-5">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

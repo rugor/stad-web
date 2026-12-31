@@ -9,7 +9,7 @@ defineProps<{ page: PageDetail, inSlider?: boolean }>()
 
 <template>
   <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12" :class="inSlider && 'h-full content-center gap-6 md:gap-12'">
-    <!-- The collective's window illustration (public/window.webp, cut out of the orange), with blur-up like every photo. -->
+    <!-- The collective's window illustration (WINDOW_IMG: public/window-heart.webp), with blur-up like every photo. -->
     <BlurImg
       :img="WINDOW_IMG"
       fetchpriority="high"
