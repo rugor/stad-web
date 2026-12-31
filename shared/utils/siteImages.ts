@@ -2,8 +2,7 @@ import type { Img } from '#shared/types/wp'
 
 /**
  * The Home hero's window illustration (public/window-heart.webp, from 2026-12-31), with a blur-up
- * placeholder like every CMS photo (64 px WebP q50, as the CMS makes them). Also the post cards'
- * fallback when a post has no featured image. The earlier illustration is kept as public/window.webp.
+ * placeholder like every CMS photo (64 px WebP q50, as the CMS makes them).
  * If you replace the file, remake lqip: magick in.png -resize 64x l.png && cwebp -q 50 l.png -o l.webp
  */
 export const WINDOW_IMG: Img = {
@@ -13,4 +12,15 @@ export const WINDOW_IMG: Img = {
   height: 874,
   alt: '',
   lqip: 'data:image/webp;base64,UklGRlwFAABXRUJQVlA4WAoAAAAQAAAAPwAAPQAAQUxQSKMBAAANkKNt2zE91x3btrWFbMC2O7vNBtLZrsxKG3Ba266sOb7vLmbeb2b+50/qiJgA/gubDmuTg5ElYyTLlstkgUFGuIktgyz050kp0XXLgBwBGBBYFpUtsMDCwsiioj5s/JBo1pFmIBCIpFBZuUgKUVFAky9ZIndTIloENwUVrYljlJQyCoFTYeVgTZwyCpGJ4MIJOZoVo6iI6QJYIYQTFsGNQrhAE8JbwSxCyikRVE4YxSgogjplFMJKhXVKUeREVBEtJ20UQjgh/s3CCQUpahTC4YqKmMKJqDLBc6WMQjSqiibHkFNtsxgtW3yrNHiZY/Rbe/BJWc/NBNWU6ZveAd16R4Exnz8D5E3C5E0A8iaEVVb28ty8PkE+HGtb9nPHjaWTmgcoXTpK8vaOdhtGNrgHO79Q8MfJC+MXd2hQX49dosonOz+vGquGc3VPM6rOrhwes6pPA3m/5w41/Xzw1uIpzRtA6eJRan57Z+v1Y+r2YPs36vjz1IVxs1s7ZVnIBoEw+nXuEnV+uvNOU6MEMiJHiIpZc+peuv8dXAkDOWAbA6YRBgBWUDggkgMAAFARAJ0BKkAAPgA+0VymTygkoyImGqxJABoJYwDR/4P9AYE3O9xrMtB2S5uk9MqSYT5vGin6vJ9kTYYVZXHXYCFv9i5BQie9V8wiijstTJuDzLK9G0e9AaaooV5hPqc5VwXntFseDBENCJTfH4TxCPtKA1dhS06ErD/drxEoZ50GeY/+qsbg1aC8Qfk5rI8qBeZuAAD+6/jRKXv/vvEaO+f5QWldiBmXcOLi2Ot6FAi8pi6lZ6ZnzfHsMfPSw771i88hK132EgTqhy4mjw3aiQGHVd5x+AOCxDq5FIC/kudYdmtXfV+//fjthmhIdzChYsFFmRKohIGRhz8aJaYZyFmPQMUwLxb97HaBigHzS8djXZ9plgnpCm/xMmrH69HyGPOiUsyGG60p3z65N1ty4mwV/MEgZLaJvD+Bd4lM8XZ1nWroet0ev9wxAfjZwFeRYuZQojfhVEAg//MPnOms2TZUUD1L7vWreN2+LTTpvEuRoPSgjh9/2+Yyr/P1CvDIlZumNjH8WBEMfeIxCpBoVevJnUuRUlJVCLkfXwVNxEL6paZUM9DRmcoiCgnWFqLHop/STWMAq1DpgoBPdUjH6Gg7v8asdICYU0Wo9TitUi17nKRijFdatuM0YfG6cHhY/23l200HmNmtIRg3z/9MWW+PTX90Lvzr2VhvX11Dv++Zi+FEMXu0b8VqNlsUAl5/w+5DCyJvs9TJKe0WY1X2/0ru5oGnASKIg9a111feDPBIucWNXaXEvIm5VEt04bcDZQ2cMTwHOmJEN5PY9fOlFz1KDjxgZ+gkXmbygpxIp0gra1b81IyHnobxOaMwEsRJoz88o5IBoPe3MER8+C39/LVzlB5WfzKN4dl+t9VDIXagczOJVHZd2Po0Lf4ehckK/lR7kIUcPx/qHBo8YfJkNc8iJNVG3FZ1c3w+0teY920/eKSpZ4DVd8G3Mp0AWCryW8hNZ4ngTM96jzZh2mFIfj6lePTBXo0HJfUsVjPCIRpS78Qa90jNY2oksGN1xEn7emCmfnBEC+PYJ8veNMCqKPDy2H25mlmgO/9ui2NTdp2940qDwsSgB9n7tODYW2efO1y5Ps6UPBGNdeMT93pIpCcnMbzn1rfDoMZYqBp8n5nyuJVHza5G4d7fI3tnLRKe9Q69PMbROQ3gGapfJy30pzS6L22a3ywURQSrd1ovKLsiX1Em/96Lzee3N6592H0w2AAA',
+}
+
+/** The earlier window illustration (public/window.webp): the post cards' fallback when a post has
+ *  no featured image. Same blur-up. */
+export const WINDOW_CARD_IMG: Img = {
+  src: '/window.webp',
+  srcset: '',
+  width: 875,
+  height: 855,
+  alt: '',
+  lqip: 'data:image/webp;base64,UklGRroFAABXRUJQVlA4WAoAAAAQAAAAPwAAPgAAQUxQSJsBAAANoGtb27G9WtePGBVL27ZxBOls6zBS2baT2rbtyva2vqv4vuf9ce/x1xExAVQJS1rWzmFhWUBOILCwwJINyrOMLAzir+d/JxotaYSFZRkQYFHQCCMAgywsLHDR50VvEqX1KBKIwnmAQAhA5Iu0yPcvTthFRDRpETNLVOGEUQiUEkFN0ihGVocTwUV0oxhyIqxJyjFM2oohnJBjZFYQORXVpK0YGS2q+HIMK2XFkDOgEFmLiG4UrMgEN4omYsoJEdMmaRRCOFFVdwajEMKJIoIqZRTCpEV0oxByKn6uKIZzqa4/YtRvfqtAydjeBFl8c+s/QJuJRG00f+djoJbDUEN/AFacwn/8VyfMr0V5T5ZM6hPk6paSvH+PbOo2s0GAT+tvkHy/+uGU0cWV7L/jG8h8fnWTeU0r1csVryjjz60nxoypUWn+OryHcnywLLegUyV5sDRHuf51aO+wyfUqwY8dxyj3FytezxlYYRdXFlOB/x3b2G5iXZdBOMvvW+9TwZ/Wnf5PRs4TRlgYkIWLRMW/+B0w+QZsChvzvwwAVlA4IPgDAADwEACdASpAAD8APtFkq1CoJaOipBgKSQAaCWUA0Yew/wcxWczvvo/pxoMl9rzd0MvcQ2lo/Yf9l50/RU0Szn1xrHtWTJMaRfs3jM+uI4bW4K8G3974EXVltzBjJMT7nRKr5i0Yqkcpjs3LGdEH0Td7T6Nz2huDSS+5HqELfzzZkrm0h6zy2x4BGhir2ZiPMYAA/vV5k8EmsN8wC+DtBtKU6ezSOx352ieQFXMMjdE9+kVv1JHzBtSpK7UGNvOCpxdH3QvUfCX3Agjo//tna2afgvQGUyZDLBZBK9O6CUtTNTxtsTFOwacHufAm/88a2UVadAPhk2nzXQCVFj2WQI1G4ZEKIs0m4Y7CNVe3u5NXYkeJClbeIj3mSGvQeCQKc5rxmphyeXf+NYYBA/9+26koJdXwHrtgUaueaia8L0i/SQ7DuYYiiDHe2S/Z5QIvWmLLWkscJzoveFNL0MCvCctQZwUr0lrCQHBKh8T9wyrs2syDSZAd8GZvlWwVlxJmvobCmjSXGgVxXFxYbtUMtL98JFPdzpAy/7qtVqw7opVCxR4RqXbyUTD9t0RcPcq94+kD9Xc1cRhPfc7sOJ17v2mLTX8xM3Msymq3PKKzqRAl7IluJ/o1EtWdGpeOQLkqeDKmry7O0JSP7YDLtC9pEOeo2pP2fHKodT2iRHDTJ4Dc2/wM/0bWvq1GxgRP9b02z5YxlSHnOO3QgE+pPGk5lGKWOBi5f9UrjTsIUCWZbZfwdA6/mxTCUwBD6Rr/hirxv+72+NG/ba8lrx7RkCbWXdXDdi3/w1+QUFOlEsxZDG1frEp7pJfV4XDllTDPErCI3nfly21iWH3WR1LHjvPSBGVdGnK6IbE5asn6+D/EgCdfAovyD0+hHXxpvIbXSEb0OdQ1k7EHNqMW99QxozVM9xd5wtrW9bK9Hm6LNbv9xTXex8r/KhaGNz/2lAdEhqpimMsY27p8Ztswp/Xsje7zYYW/plzWn83G6bY91k/sfWdrQkXXaGR50M2ueR5QwC+A471/E5lDHGPlPHS+gGiYxUl5WFTB14YHs2ireqy7GLQU6Eh3hNP4M0IWAnz2tybCayWvO6CnTUjNUwVK1mKt75/yJzr9bSNL7Nd81CxvjD1DWcsB8Ye3K0+8BhAreE0//vJuHtQGBEkA2D8+EQyHDYzpxrulmIfs/LAQNUCQgO9gRNo6oIXFqbY/3uhHzuXpl1hShNmbHAz/H1xy9Y4qFl9vhYiKft1f8GCi/RrwdWI5+HGsAvDWShghgp6GS9CrWp8bHPoqAqlMbYkmdVkgizU39epTmTRoF1tXtBciHe1Cke2CLCZ4Pj5D+c5zAkKlt1ZZp4KoCyAAAA==',
 }
