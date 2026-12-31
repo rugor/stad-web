@@ -5,7 +5,7 @@
 import type { Adjacent, Category, HeroSlide, PageDetail, PostDetail, PostSummary, SiteSettings, SupportLink, WpCategory, WpFields, WpMedia, WpPage, WpPost } from '../types/wp'
 import type { SearchBodies, SearchDoc } from '../utils/search'
 import { PAGE_SLUGS as SLUGS } from './ids'
-import { addContentPlaceholders, contentImageSizes, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, yoastSeo } from '../utils/normalize'
+import { addContentPlaceholders, addContentVideos, contentImageSizes, decodeEntities, describe, mapHost, SITE_URL, toImg, toPlainText, toVideo, videoCover, yoastSeo } from '../utils/normalize'
 
 const memo = new Map<string, Promise<unknown>>()
 // `npm run dev` runs for hours: keep answers for a few seconds only, so content published in
@@ -76,7 +76,7 @@ const categoryMap = (cmsUrl: string) =>
 const rawPages = (cmsUrl: string) =>
   once(`pages:${cmsUrl}`, () => fetchAll<WpPage>(cmsUrl, 'pages', { _fields: ITEM_FIELDS }))
 
-export const MEDIA_FIELDS = 'id,alt_text,caption,media_details,source_url,mime_type,lqip'
+export const MEDIA_FIELDS = 'id,alt_text,caption,media_details,source_url,mime_type,lqip,poster'
 
 /** All media once → id → record. */
 const mediaMap = (cmsUrl: string) =>
@@ -102,9 +102,9 @@ export const buildLookups = (cmsUrl: string) =>
     return { media, categories }
   })
 
-/** Body HTML: CMS links → public site, blurred placeholders around WordPress images. */
+/** Body HTML: CMS links → public site, blurred placeholders around WordPress images, video covers. */
 export function contentHtml(html: string | undefined, cmsUrl: string, lk: Lookups): string {
-  return addContentPlaceholders(contentImageSizes(mapHost(html ?? '', cmsUrl)), lk.media)
+  return addContentVideos(addContentPlaceholders(contentImageSizes(mapHost(html ?? '', cmsUrl)), lk.media), lk.media, cmsUrl)
 }
 
 /** A link from the CMS: a path for links within the site, else the full URL. */
@@ -127,10 +127,17 @@ const postPath = (slug: string) => `/posts/${slug}/`
 const captionHtml = (media: WpMedia | undefined, cmsUrl: string) =>
   mapHost((media?.caption?.rendered ?? '').trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1').trim(), cmsUrl)
 
-/** Photos by ID, in order, each with its caption; missing or non-image items are skipped. */
-function photos(ids: number[], cmsUrl: string, lk: Lookups): HeroSlide[] {
+/**
+ * Photos (and, with `videos`, short video clips: their cover image + the video) by ID, in order,
+ * each with its caption; missing items are skipped.
+ */
+export function photos(ids: number[], cmsUrl: string, lk: Lookups, videos = false): HeroSlide[] {
   return ids.flatMap((id) => {
     const media = lk.media.get(id)
+    const video = toVideo(media, cmsUrl)
+    if (video) {
+      return videos && media ? [{ img: videoCover(video, media, media.poster ? lk.media.get(media.poster.id) : undefined, cmsUrl), captionHtml: captionHtml(media, cmsUrl), video }] : []
+    }
     const img = toImg(media, cmsUrl)
     return img ? [{ img, captionHtml: captionHtml(media, cmsUrl) }] : []
   })
@@ -234,7 +241,7 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
     hero,
     showMap: !!f.show_map && f.show_map !== '0',
     slides: heroSlides(f, cmsUrl, lk),
-    gallery: photos(galleryIds(f), cmsUrl, lk),
+    gallery: photos(galleryIds(f), cmsUrl, lk, true),
     cta,
     links: supportLinks(f, cmsUrl),
     seo: yoastSeo({ title, description: describe(`${tagline} ${html}`) || title, image: hero?.src ?? null }, p.yoast_head_json, p.seo_noindex, path, cmsUrl),

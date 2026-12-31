@@ -112,6 +112,11 @@ for (const file of htmlFiles(OUT)) {
   if (/&amp;#\d+;|&#\d+;/.test(title)) fail(`${route}: undecoded entity in <title>: ${title}`)
   if (!desc) fail(`${route}: no meta description`)
   if (/lorem ipsum/i.test(desc)) warn(`${route}: placeholder (Lorem ipsum) meta description`)
+  // Videos show their cover with blur-up like every photo (video.php makes the cover on upload).
+  for (const [, wrap] of html.matchAll(/<span class="video-wrap"[^>]*data-video-src="([^"]+)"/g)) {
+    const after = html.slice(html.indexOf(wrap))
+    if (!/^[^>]*>\s*<span class="lqip-wrap"/.test(after.slice(after.indexOf('data-video-src')))) warn(`${route}: video without a cover/blur-up (run wp stad video-posters): ${wrap}`)
+  }
   if (!/<meta property="og:image" content="https:\/\//.test(head)) fail(`${route}: no og:image`)
   if (dec(canonical) !== dec(`${SITE}${route}`)) fail(`${route}: canonical is "${canonical}", expected ${SITE}${route}`)
   if (body.length < 20) fail(`${route}: body has only ${body.length} chars of text`)

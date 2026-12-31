@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Play, X } from 'lucide-vue-next'
 
 // Full-screen viewer for the images in a post's body, ported from reissue.pub (ArticleLightbox.vue
 // in rugor/reissue-web): same behaviour, Stadacona's colours and fonts. After mount,
@@ -12,6 +12,9 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 // Same motion as the rest of the site: the viewer fades in and out like a page change
 // (--fade-page), slides change out-in with the page fade, and each photo fades in over
 // its blurred placeholder (the post's own blur, reused; the .lqip script in app.vue).
+// Short videos (a cover inside span.video-wrap with data-video-*): the cover shows the same way,
+// with a play button; a tap swaps in the video, playing with sound, in the same frame. Nothing
+// plays by itself, and a video stops when you move on or close.
 
 interface Slide {
   src: string
@@ -22,6 +25,8 @@ interface Slide {
   blur: string | null
   /** Width / height, for sizing the frame (and its blur) before the photo loads. */
   ratio: number
+  /** A video: `src` etc. are its cover. */
+  video: { src: string, type: string } | null
 }
 
 const FADE_MS = 350
@@ -41,6 +46,9 @@ const index = ref(0)
 const current = computed(() => slides.value[index.value])
 const several = computed(() => slides.value.length > 1)
 const shown = ref(false)
+/** The current slide's video has been started (it stays until the slide changes or the viewer closes). */
+const playing = ref(false)
+watch(index, () => (playing.value = false))
 // Slides cross-fade only when moving inside the viewer. Each opening starts a fresh slide
 // area (new key), so the clicked image shows at once, with no fade-out of the last one seen.
 const opened = ref(0)
@@ -54,6 +62,7 @@ function close() {
   if (closing) clearTimeout(closing)
   closing = null
   shown.value = false
+  playing.value = false
   if (dialog.value?.open) dialog.value.close()
 }
 
@@ -78,7 +87,8 @@ function collect() {
     return
   }
   // The post's featured image, then every image block in the text (in page order).
-  const imgs = [...root.querySelectorAll<HTMLImageElement>(props.selector || '.post-featured img, .wp-block-image img')].filter((img) => !img.closest('a'))
+  const imgs = [...root.querySelectorAll<HTMLImageElement>(props.selector || '.post-featured img, .wp-block-image img, .wp-block-video .video-wrap img')].filter((img) => !img.closest('a'))
+  const videoOf = (img: HTMLImageElement) => img.closest<HTMLElement>('.video-wrap[data-video-src]')?.dataset
   slides.value = imgs.map((img) => ({
     src: img.getAttribute('src') ?? '',
     srcset: img.getAttribute('srcset'),
@@ -86,6 +96,7 @@ function collect() {
     caption: trimBreaks(img.closest('figure')?.querySelector('figcaption')?.innerHTML ?? ''),
     blur: img.parentElement?.classList.contains('lqip-wrap') ? img.parentElement.style.backgroundImage || null : null,
     ratio: ratioOf(img),
+    video: videoOf(img) ? { src: videoOf(img)!.videoSrc!, type: videoOf(img)!.videoType ?? '' } : null,
   }))
   buttons = imgs.map((img, i) => {
     let wrap = img.parentElement!
@@ -100,7 +111,7 @@ function collect() {
     btn.type = 'button'
     btn.className = 'zoom'
     const alt = img.getAttribute('alt')
-    btn.setAttribute('aria-label', `View image ${i + 1} of ${imgs.length} full screen${alt ? `: ${alt}` : ''}`)
+    btn.setAttribute('aria-label', `${videoOf(img) ? 'Play video' : 'View image'} ${i + 1} of ${imgs.length} full screen${alt ? `: ${alt}` : ''}`)
     btn.addEventListener('click', () => open(i))
     wrap.append(btn)
     return btn
@@ -147,10 +158,25 @@ function onClose() {
   refocus = true
 }
 
-// Swipe (and mouse drag): a horizontal move of more than 50 px.
+// ←/→ step through the slides, except on a playing video (its own controls use them to seek).
+function arrow(e: KeyboardEvent, n: number) {
+  if (e.target instanceof HTMLVideoElement) return
+  e.preventDefault()
+  step(n)
+}
+
+// The cover the browser chose (srcset) is the video's poster, so starting it doesn't flash.
+const poster = ref('')
+function play(e: MouseEvent) {
+  const img = (e.currentTarget as HTMLElement).parentElement?.querySelector('img')
+  poster.value = img?.currentSrc || current.value?.src || ''
+  playing.value = true
+}
+
+// Swipe (and mouse drag): a horizontal move of more than 50 px; not on a video's controls.
 let startX: number | null = null
 function down(e: PointerEvent) {
-  startX = e.clientX
+  startX = e.target instanceof HTMLVideoElement ? null : e.clientX
 }
 function up(e: PointerEvent) {
   if (startX === null) return
@@ -176,15 +202,15 @@ onBeforeUnmount(() => {
     @keydown.esc.prevent="hide"
     @cancel.prevent="hide"
     @close="onClose"
-    @keydown.left.prevent="step(-1)"
-    @keydown.right.prevent="step(1)"
+    @keydown.left="arrow($event, -1)"
+    @keydown.right="arrow($event, 1)"
   >
     <template v-if="current">
       <div class="bar">
         <span v-if="several" class="count" aria-live="polite">{{ index + 1 }} of {{ slides.length }}</span>
         <button type="button" class="close" aria-label="Close image viewer" @click="hide"><X aria-hidden="true" /></button>
       </div>
-      <button v-if="several" type="button" class="prev" aria-label="Previous image" @click="step(-1)"><ChevronLeft aria-hidden="true" /></button>
+      <button v-if="several" type="button" class="prev" aria-label="Previous" @click="step(-1)"><ChevronLeft aria-hidden="true" /></button>
       <div class="stage" @pointerdown="down" @pointerup="up" @pointercancel="startX = null">
         <Transition :key="opened" name="page-fade" mode="out-in">
           <span
@@ -200,10 +226,18 @@ onBeforeUnmount(() => {
               :alt="current.alt"
               draggable="false"
             >
+            <template v-if="current.video">
+              <video v-if="playing" class="player" :poster="poster" controls playsinline autoplay>
+                <source :src="current.video.src" :type="current.video.type || undefined">
+              </video>
+              <button v-else type="button" class="play" :aria-label="current.alt ? `Play video: ${current.alt}` : 'Play video'" @click="play">
+                <Play aria-hidden="true" />
+              </button>
+            </template>
           </span>
         </Transition>
       </div>
-      <button v-if="several" type="button" class="next" aria-label="Next image" @click="step(1)"><ChevronRight aria-hidden="true" /></button>
+      <button v-if="several" type="button" class="next" aria-label="Next" @click="step(1)"><ChevronRight aria-hidden="true" /></button>
       <!-- Every caption sits in the same cell, only the current one visible: the caption area is
            as tall as the longest, so the image area keeps its size from slide to slide. -->
       <div v-if="slides.some((s) => s.caption)" class="captions">
@@ -355,6 +389,40 @@ onBeforeUnmount(() => {
   max-width: none;
   will-change: opacity;
   margin: 0;
+}
+
+/* Videos: the player fills the frame (the video's own shape), over its cover. */
+.frame {
+  position: relative;
+}
+.frame .player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.lightbox .play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: clamp(4rem, 12cqmin, 6rem);
+  height: clamp(4rem, 12cqmin, 6rem);
+  background: var(--stad-ink);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(17 17 17 / 0.3);
+}
+.lightbox .play:hover {
+  background: var(--stad-orange);
+  color: #fff;
+}
+.lightbox .play svg {
+  width: 42%;
+  height: 42%;
+  margin-left: 6%;
+  fill: currentColor;
 }
 
 .captions {

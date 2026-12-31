@@ -94,10 +94,14 @@ export interface WpMedia {
   media_details?: {
     width?: number
     height?: number
+    /** Videos: length in seconds. */
+    length?: number
     sizes?: Record<string, WpMediaSize>
   }
   /** Blur-up placeholder (data: URI) from the CMS; null if none. */
   lqip?: string | null
+  /** Videos: the cover image (video.php; the video's Featured image); null if none. */
+  poster?: { id: number } | null
 }
 
 // ---------- normalized ----------
@@ -179,10 +183,22 @@ export interface SupportLink {
   external: boolean
 }
 
-/** A Home slider photo: the image and its Media Library caption (HTML, may be empty). */
+/** A short video clip uploaded to WordPress. */
+export interface Video {
+  src: string
+  width: number
+  height: number
+  mime: string
+}
+
+/**
+ * A photo (Home slider, image grid) and its Media Library caption (HTML, may be empty). For a
+ * video (image grid only) `img` is its cover image, shown with a play icon until played.
+ */
 export interface HeroSlide {
   img: Img
   captionHtml: string
+  video?: Video
 }
 
 export interface PageDetail {
