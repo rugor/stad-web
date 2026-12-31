@@ -31,14 +31,15 @@ function mediaIds(item: WpPage): number[] {
   return [...new Set([item.featured_image?.id ?? 0, hero, ...slides, ...galleryIds(f), ...ids].filter(Boolean))]
 }
 
+// The CMS sends REST responses with a 2-day browser cache; previews must show the latest captions.
 async function lookupsFor(cmsUrl: string, item: WpPage): Promise<Lookups> {
   const ids = mediaIds(item)
   const [list, cats] = await Promise.all([
     ids.length
-      ? $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { include: ids.join(','), per_page: 100, _fields: MEDIA_FIELDS } })
+      ? $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { include: ids.join(','), per_page: 100, _fields: MEDIA_FIELDS }, cache: 'no-store' })
       : Promise.resolve([] as WpMedia[]),
     item.categories?.length
-      ? $fetch<WpCategory[]>(`${base(cmsUrl)}/wp-json/wp/v2/categories`, { query: { include: item.categories.join(','), _fields: 'id,slug,name,count' } }).catch(() => [] as WpCategory[])
+      ? $fetch<WpCategory[]>(`${base(cmsUrl)}/wp-json/wp/v2/categories`, { query: { include: item.categories.join(','), _fields: 'id,slug,name,count' }, cache: 'no-store' }).catch(() => [] as WpCategory[])
       : Promise.resolve([] as WpCategory[]),
   ])
   return {
