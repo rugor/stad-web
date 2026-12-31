@@ -75,3 +75,19 @@ test('the footer lists the menu pages (and Footer links, when there are any)', a
   await pages.getByRole('link').last().click()
   await expect(page.locator('h1')).toBeVisible()
 })
+
+test('phone menu: the menu pages without a heading, then the Footer links under "More"', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone menu')
+  await page.goto('/')
+  const more = (await page.getByRole('navigation', { name: 'More' }).getByRole('link').allTextContents()).map((t) => t.trim())
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const menu = page.locator('#mobile-nav')
+  await expect(menu.getByRole('heading')).toHaveCount(more.length ? 1 : 0)
+  if (!more.length) return
+  await expect(menu.getByRole('heading')).toHaveText('More')
+  const list = menu.getByRole('list', { name: 'More' })
+  expect((await list.getByRole('link').allTextContents()).map((t) => t.trim())).toEqual(more)
+  await list.getByRole('link').first().click()
+  await expect(menu).toBeHidden()
+  await expect(page.locator('h1')).toBeVisible()
+})
