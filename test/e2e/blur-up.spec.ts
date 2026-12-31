@@ -70,7 +70,7 @@ test.describe('blur-up', () => {
 
   // Consistency: site files shown like photos (the window illustration) blur up the same way.
   test('Home: the window illustration blurs up like every photo', async ({ page }) => {
-    const release = await holdPhotos(page, /\/window\.webp/)
+    const release = await holdPhotos(page, /\/window-heart\.webp/)
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     await expectBlurThenPhoto(page, release, 'main')
   })
