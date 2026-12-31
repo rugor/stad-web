@@ -14,19 +14,19 @@ const post = readdirSync(OUT, { withFileTypes: true })
   .map((d) => d.name)
   .find((slug) => readFileSync(`${OUT}/${slug}/index.html`, 'utf8').includes('post-featured'))
 
-/** Hold every CMS photo until released (or 10 s). */
-async function holdPhotos(page: Page) {
+/** Hold every CMS photo (or the files matching `match`) until released (or 10 s). */
+async function holdPhotos(page: Page, match: RegExp = /\/wp-content\/uploads\//) {
   let release!: () => void
   const released = new Promise<void>((r) => (release = r))
-  await page.route(/\/wp-content\/uploads\//, async (route) => {
+  await page.route(match, async (route) => {
     await Promise.race([released, new Promise((r) => setTimeout(r, 10_000))])
     await route.continue()
   })
   return release
 }
 
-async function expectBlurThenPhoto(page: Page, release: () => void) {
-  const wrap = page.locator('.post-featured .lqip-wrap')
+async function expectBlurThenPhoto(page: Page, release: () => void, scope = '.post-featured') {
+  const wrap = page.locator(`${scope} .lqip-wrap`).first()
   const img = wrap.locator('img.lqip')
   // Loading: the placeholder is the wrapper's background; the photo is invisible.
   await expect(wrap).toHaveCSS('background-image', /^url\("data:image\/(svg\+xml|webp)/)
@@ -66,5 +66,12 @@ test.describe('blur-up', () => {
     } else {
       await expectBlurThenPhoto(page, release)
     }
+  })
+
+  // Consistency: site files shown like photos (the window illustration) blur up the same way.
+  test('Home: the window illustration blurs up like every photo', async ({ page }) => {
+    const release = await holdPhotos(page, /\/window\.webp/)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expectBlurThenPhoto(page, release, 'main')
   })
 })
