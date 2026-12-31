@@ -53,7 +53,7 @@ test.describe('post image viewer', () => {
     await expect(v).toContainText('1 of 4')
     await page.keyboard.press('ArrowRight')
     await expect(v.locator('.caption.current')).toHaveText('First. (Photo: A/CBC)')
-    await v.getByRole('button', { name: 'Previous image' }).click()
+    await v.getByRole('button', { name: 'Previous' }).click()
     await expect(v).toContainText('1 of 4')
     // The site's cream, not black.
     await expect(v).toHaveCSS('background-color', 'rgb(251, 248, 244)')

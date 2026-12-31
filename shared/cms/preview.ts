@@ -22,7 +22,7 @@ export type Preview =
 
 const base = (cmsUrl: string) => cmsUrl.replace(/\/$/, '')
 
-/** Media IDs used by an item: featured image, the Home image and slides fields, images in its body text. */
+/** Media IDs used by an item: featured image, the Home image and slides fields, image rows, images in its body text. */
 function mediaIds(item: WpPage): number[] {
   const ids = [...(item.content?.rendered ?? '').matchAll(/\bwp-image-(\d+)\b/g)].map((m) => Number(m[1]))
   const f = fieldsOf(item)
@@ -32,18 +32,26 @@ function mediaIds(item: WpPage): number[] {
 }
 
 // The CMS sends REST responses with a 2-day browser cache; previews must show the latest captions.
+const fetchMedia = (cmsUrl: string, query: Record<string, string | number>) =>
+  $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { per_page: 100, _fields: MEDIA_FIELDS, ...query }, cache: 'no-store' })
+
 async function lookupsFor(cmsUrl: string, item: WpPage): Promise<Lookups> {
   const ids = mediaIds(item)
-  const [list, cats] = await Promise.all([
-    ids.length
-      ? $fetch<WpMedia[]>(`${base(cmsUrl)}/wp-json/wp/v2/media`, { query: { include: ids.join(','), per_page: 100, _fields: MEDIA_FIELDS }, cache: 'no-store' })
-      : Promise.resolve([] as WpMedia[]),
+  // Video blocks in the text name only the file: all videos are fetched to find theirs (few).
+  const bodyVideos = /<video\b/i.test(item.content?.rendered ?? '')
+  const [list, videos, cats] = await Promise.all([
+    ids.length ? fetchMedia(cmsUrl, { include: ids.join(',') }) : Promise.resolve([] as WpMedia[]),
+    bodyVideos ? fetchMedia(cmsUrl, { media_type: 'video' }).catch(() => [] as WpMedia[]) : Promise.resolve([] as WpMedia[]),
     item.categories?.length
       ? $fetch<WpCategory[]>(`${base(cmsUrl)}/wp-json/wp/v2/categories`, { query: { include: item.categories.join(','), _fields: 'id,slug,name,count' }, cache: 'no-store' }).catch(() => [] as WpCategory[])
       : Promise.resolve([] as WpCategory[]),
   ])
+  const media = new Map([...list, ...videos].map((m) => [m.id, m]))
+  // Then the videos' cover images.
+  const covers = [...new Set([...media.values()].map((m) => m.poster?.id ?? 0).filter((id) => id && !media.has(id)))]
+  if (covers.length) for (const m of await fetchMedia(cmsUrl, { include: covers.join(',') }).catch(() => [] as WpMedia[])) media.set(m.id, m)
   return {
-    media: new Map(list.map((m) => [m.id, m])),
+    media,
     categories: new Map(cats.filter((c) => c.slug !== 'uncategorized').map((c) => [c.id, { slug: c.slug, name: decodeEntities(c.name) }])),
   }
 }

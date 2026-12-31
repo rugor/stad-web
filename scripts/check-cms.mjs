@@ -31,6 +31,8 @@ const head = (url, init = {}) => fetch(url, { redirect: 'manual', ...init })
   check('pages: Yoast head data in REST', !!home?.yoast_head_json?.title, home?.yoast_head_json?.title ?? 'missing')
   const posts = await fetchAll('posts', 'id,slug,link,featured_image')
   pass('posts', `${posts.length} published`)
+  const media = await (await fetch(`${CMS}/wp-json/wp/v2/media?per_page=1&_fields=id,poster`)).json().catch(() => [])
+  check('media: REST has `poster` (video covers, video.php)', Array.isArray(media) && (media.length === 0 || 'poster' in media[0]))
   check('posts: permalinks are /posts/<slug>/', posts.every((p) => new URL(p.link).pathname === `/posts/${p.slug}/`), posts[0]?.link ?? 'no posts yet')
 }
 

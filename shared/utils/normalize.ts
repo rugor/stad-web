@@ -1,7 +1,7 @@
 // Pure helpers that turn raw CMS data into what the site renders.
 // Run at build time; unit-tested in test/unit/normalize.test.ts.
 
-import type { Img, Seo, WpMedia, YoastHead } from '../types/wp'
+import type { Img, Seo, Video, WpMedia, YoastHead } from '../types/wp'
 
 /** The public site's address: canonical URLs, sitemap, JSON-LD. Change it here (only) at go-live (docs/go-live.md). */
 export const SITE_URL = 'https://stad.tryl.es'
@@ -88,6 +88,76 @@ export function toImg(media: WpMedia | undefined, cmsUrl: string, alt?: string):
     alt: alt || media.alt_text || '',
     ...(lqip ? { lqip } : {}),
   }
+}
+
+// ---------- videos ----------
+
+/** A video's file, size and type; null for anything that isn't a video. */
+export function toVideo(media: WpMedia | undefined, cmsUrl: string): Video | null {
+  if (!media?.source_url || !media.mime_type?.startsWith('video/')) return null
+  return {
+    src: mapHost(media.source_url, cmsUrl),
+    width: media.media_details?.width ?? 0,
+    height: media.media_details?.height ?? 0,
+    mime: media.mime_type,
+  }
+}
+
+/** A plain dark box of the video's shape: the cover while a video has none (shouldn't happen). */
+function blankCover(width: number, height: number): string {
+  const w = width || 16
+  const h = height || 9
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#111"/></svg>`)}`
+}
+
+/**
+ * A video's cover as an Img (its Featured image, made by video.php, with srcset and blur-up),
+ * sized like the video so the tile and viewer frame have the video's proportions.
+ */
+export function videoCover(video: Video, media: WpMedia, cover: WpMedia | undefined, cmsUrl: string): Img {
+  const img = toImg(cover, cmsUrl, media.alt_text)
+  const width = video.width || img?.width || 0
+  const height = video.height || img?.height || 0
+  return img ? { ...img, width, height } : { src: blankCover(width, height), srcset: '', width, height, alt: media.alt_text ?? '' }
+}
+
+/** Attributes for the span.video-wrap around a video's cover; PostLightbox plays the video from them. */
+export function videoData(video: Video): Record<string, string> {
+  return { 'data-video-src': video.src, 'data-video-type': video.mime, 'data-video-w': String(video.width), 'data-video-h': String(video.height) }
+}
+
+const attrEsc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+/**
+ * Video blocks in body text (`<figure class="wp-block-video"><video src=…>`) become the video's
+ * cover with blur-up and a play icon, like an image; the viewer (PostLightbox) plays it. The
+ * caption is kept. Videos not in the Media Library are left as they are.
+ */
+export function addContentVideos(html: string, media: Map<number, WpMedia>, cmsUrl: string): string {
+  if (!/<video\b/i.test(html)) return html
+  const byUrl = new Map<string, WpMedia>()
+  for (const m of media.values()) if (m.mime_type?.startsWith('video/')) byUrl.set(mapHost(m.source_url, cmsUrl), m)
+  return html.replace(/<video\b[^>]*>[\s\S]*?<\/video>/gi, (tag) => {
+    const src = /\ssrc=["']([^"']+)["']/i.exec(tag)?.[1]
+    const m = src ? byUrl.get(mapHost(src, cmsUrl)) : undefined
+    const video = toVideo(m, cmsUrl)
+    if (!m || !video) return tag
+    const img = videoCover(video, m, m.poster ? media.get(m.poster.id) : undefined, cmsUrl)
+    const attrs: Record<string, string> = {
+      'class': img.lqip ? 'lqip' : '',
+      src: img.src,
+      ...(img.srcset ? { srcset: img.srcset, sizes: CONTENT_IMAGE_SIZES } : {}),
+      width: String(img.width),
+      height: String(img.height),
+      alt: img.alt,
+      loading: 'lazy',
+      decoding: 'async',
+    }
+    const imgTag = `<img ${Object.entries(attrs).filter(([k, v]) => v || k === 'alt').map(([k, v]) => `${k}="${attrEsc(v)}"`).join(' ')}>`
+    const blur = img.lqip ? ` style="background-image:${blurBackground(img.lqip, img.width, img.height).replace(/"/g, '&quot;')}"` : ''
+    const data = Object.entries(videoData(video)).map(([k, v]) => ` ${k}="${attrEsc(v)}"`).join('')
+    return `<span class="video-wrap"${data}><span class="${img.lqip ? 'lqip-wrap' : 'zoom-wrap'}"${blur}>${imgTag}</span></span>`
+  })
 }
 
 // ---------- blur-up placeholders ----------

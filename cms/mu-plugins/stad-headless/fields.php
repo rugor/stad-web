@@ -6,7 +6,7 @@
  *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs)
  *  Support page (slug "support"): support_links (repeater: label, url, description)
  *  Any page:                    show_map — the map of our buildings under the page's heading;
- *                                 image_rows (repeater: label, images) — an image grid
+ *                                 image_rows (repeater: label, images) — an image grid (photos and short videos)
  *  Site settings (admin menu):    menu_items (repeater: item, label) — header, phone menu and footer;
  *                                 footer_items (same) — more pages, in the footer only;
  *                                 instagram_label, instagram_url, tiktok_label, tiktok_url — footer and phone menu;
@@ -92,12 +92,12 @@ add_action('acf/include_fields', function () {
 		'fields' => [
 			['key' => 'field_stad_image_rows', 'name' => 'image_rows', 'label' => 'Image rows', 'type' => 'repeater',
 				'layout' => 'block', 'button_label' => 'Add a row', 'collapsed' => 'field_stad_image_row_label',
-				'instructions' => 'Shown under the page\'s text as one grid, in this order: row 1\'s photos first. Drag rows (and photos within a row) to reorder. Each photo\'s Alternative Text describes it; its Caption shows in the full-screen viewer. Empty: no grid.',
+				'instructions' => 'Shown under the page\'s text as one grid, in this order: row 1\'s items first. Drag rows (and items within a row) to reorder. Each item\'s Alternative Text describes it; its Caption shows in the full-screen viewer. Videos: short MP4 clips (on iPhone, export as "Most Compatible"), ideally under 50 MB; a cover image is made automatically (change it under Media → the video → Featured image). Empty: no grid.',
 				'sub_fields' => [
 					['key' => 'field_stad_image_row_label', 'name' => 'label', 'label' => 'Row name (only shown here)', 'type' => 'text',
 						'placeholder' => 'e.g. The building, Rally December 2026'],
-					['key' => 'field_stad_image_row_images', 'name' => 'images', 'label' => 'Photos', 'type' => 'gallery',
-						'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp'],
+					['key' => 'field_stad_image_row_images', 'name' => 'images', 'label' => 'Photos and videos', 'type' => 'gallery',
+						'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp,mp4,m4v,webm'],
 				]],
 		],
 	]);
