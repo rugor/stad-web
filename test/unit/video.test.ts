@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { WpMedia } from '../../shared/types/wp'
 import { addContentVideos } from '../../shared/utils/normalize'
-import { photos } from '../../shared/cms/load'
+import { galleryIds, photos } from '../../shared/cms/load'
 
 const CMS = 'https://stadcms.tryl.es'
 const VIDEO: WpMedia = {
@@ -48,5 +48,11 @@ describe('addContentVideos', () => {
   it('leaves videos that aren\'t in the Media Library alone', () => {
     const html = '<figure class="wp-block-video"><video src="https://example.com/x.mp4"></video></figure>'
     expect(addContentVideos(html, new Map(), CMS)).toBe(html)
+  })
+})
+
+describe('galleryIds', () => {
+  it('row order; in a row its photos, then its videos; each item once', () => {
+    expect(galleryIds({ image_rows: [{ images: [1, 2] }, { images: false, videos: [{ video: 20 }, { video: '21' }, { video: null }] }, { images: [2, 3] }] })).toEqual([1, 2, 20, 21, 3])
   })
 })
