@@ -148,10 +148,13 @@ export function heroSlides(f: WpFields, cmsUrl: string, lk: Lookups): HeroSlide[
   return photos(Array.isArray(f.hero_slides) ? f.hero_slides.map(Number).filter(Boolean) : [], cmsUrl, lk)
 }
 
-/** Image rows' photo IDs, row 1 first (a photo in two rows shows once). */
+/** Image rows' photo and video IDs, row 1 first; in each row its photos, then its videos (an item in two rows shows once). */
 export function galleryIds(f: WpFields): number[] {
   const rows = Array.isArray(f.image_rows) ? f.image_rows : []
-  return [...new Set(rows.flatMap((r) => (Array.isArray(r?.images) ? r.images.map(Number).filter(Boolean) : [])))]
+  return [...new Set(rows.flatMap((r) => [
+    ...(Array.isArray(r?.images) ? r.images.map(Number) : []),
+    ...(Array.isArray(r?.videos) ? r.videos.map((v) => Number(v?.video)) : []),
+  ].filter(Boolean)))]
 }
 
 export function postDetail(p: WpPost, cmsUrl: string, lk: Lookups): PostDetail {

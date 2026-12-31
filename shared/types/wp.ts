@@ -29,7 +29,7 @@ export interface WpFields {
   /** Any page: show the map of our buildings under the heading. */
   show_map?: boolean | 0 | 1 | '' | '0' | '1'
   /** Any page: rows of photos (SCF repeater of galleries), shown as one grid. */
-  image_rows?: { label?: string, images?: number[] | false | '' }[] | false | ''
+  image_rows?: { label?: string, images?: number[] | false | '', videos?: { video?: number | string | false | null }[] | false | '' }[] | false | ''
   /** Home slider photos (SCF gallery, IDs in order). */
   hero_slides?: number[] | false | null | ''
   cta_label?: string

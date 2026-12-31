@@ -19,7 +19,7 @@ const MEDIA = [
 const PAGE = {
   id: 50, slug: 'images', date: '2026-12-30T10:00:00', modified: '2026-12-30T10:00:00',
   title: { rendered: 'Images' }, content: { rendered: '' }, excerpt: { rendered: '' },
-  fields: { image_rows: [{ label: 'All', images: [31, 32] }] },
+  fields: { image_rows: [{ label: 'Photos', images: [31] }, { label: 'Rally videos', images: false, videos: [{ video: 32 }] }] },
 }
 const POST = {
   id: 41, slug: 'rally', date: '2026-12-20T10:00:00', modified: '2026-12-20T10:00:00', featured_image: null, fields: {},
