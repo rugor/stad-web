@@ -77,6 +77,7 @@ const year = new Date().getFullYear()
           <div class="space-y-4">
             <p class="font-display tracking-wide">Stadacona Tenants Collective</p>
             <SocialLinks class="text-white/80 [&_a:hover]:text-white" />
+            <ContactEmail footer class="text-white/80" />
           </div>
           <nav aria-labelledby="footer-pages">
             <h2 id="footer-pages" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">Pages</h2>
