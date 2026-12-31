@@ -5,7 +5,10 @@
 import { Check, Copy, Mail } from 'lucide-vue-next'
 import { decodeContact } from '#shared/utils/contact'
 
-defineProps<{ /** Smaller, inline (e.g. inside a sentence's line). */ compact?: boolean }>()
+defineProps<{
+  /** Smaller, inline (e.g. inside a sentence's line). */ compact?: boolean
+  /** In the dark footer, styled like the social links beside it. */ footer?: boolean
+}>()
 
 const { data: settings } = await useSettings()
 const email = ref('')
@@ -27,7 +30,22 @@ async function copy() {
 </script>
 
 <template>
-  <span v-if="settings.contact" class="contact-email inline-flex flex-wrap items-center gap-2">
+  <!-- Footer: a link-styled row like the social links (icon size-5, white/80). -->
+  <span v-if="settings.contact && footer" class="contact-email inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+    <button v-if="!email" type="button" class="inline-flex cursor-pointer items-center gap-2 underline-offset-4 hover:text-white hover:underline" @click="reveal">
+      <Mail class="size-5 shrink-0" aria-hidden="true" /> Show email address
+    </button>
+    <template v-else>
+      <a ref="link" :href="`mailto:${email}`" class="inline-flex items-center gap-2 break-all underline-offset-4 hover:text-white hover:underline">
+        <Mail class="size-5 shrink-0" aria-hidden="true" />{{ email }}
+      </a>
+      <button type="button" class="inline-flex cursor-pointer items-center gap-1 text-xs text-white/60 hover:text-white" :aria-label="copied ? 'Copied' : 'Copy email address'" @click="copy">
+        <Check v-if="copied" class="size-3.5" aria-hidden="true" /><Copy v-else class="size-3.5" aria-hidden="true" />
+        {{ copied ? 'Copied' : 'Copy' }}
+      </button>
+    </template>
+  </span>
+  <span v-else-if="settings.contact" class="contact-email inline-flex flex-wrap items-center gap-2">
     <Button v-if="!email" type="button" variant="white" :size="compact ? 'sm' : 'lg'" class="rounded-none font-display" @click="reveal">
       <Mail class="size-4" aria-hidden="true" /> Show email address
     </Button>
