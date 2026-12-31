@@ -9,16 +9,13 @@ defineProps<{ page: PageDetail, inSlider?: boolean }>()
 
 <template>
   <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12" :class="inSlider && 'h-full content-center gap-6 md:gap-12'">
-    <!-- The collective's window illustration (public/window.webp, cut out of the orange). -->
-    <img
-      src="/window.webp"
-      width="875"
-      height="854"
-      alt=""
+    <!-- The collective's window illustration (public/window.webp, cut out of the orange), with blur-up like every photo. -->
+    <BlurImg
+      :img="WINDOW_IMG"
       fetchpriority="high"
       class="mx-auto block h-auto w-full"
       :class="inSlider ? 'max-w-52 md:max-w-sm' : 'max-w-xs md:max-w-md'"
-    >
+    />
     <div class="space-y-6" :class="inSlider && 'space-y-4 md:space-y-6'">
       <h1 class="text-4xl leading-[1.05] uppercase md:text-6xl">Stadacona Tenants Collective</h1>
       <p v-if="page.tagline" class="max-w-prose text-lg font-medium md:text-xl">{{ page.tagline }}</p>
