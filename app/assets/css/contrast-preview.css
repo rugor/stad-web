@@ -1,0 +1,32 @@
+/* TEMPORARY (dev only, plugins/contrast-preview.client.ts): colour options for WCAG AA contrast,
+   switched with ?contrast=white|large|brighter or the buttons bottom-left. Remove once chosen. */
+
+/* Every option: orange text on black (hover / current page in the dark menus) becomes the brighter
+   orange, 4.7:1 on black (the current orange is 3.3:1). */
+[data-contrast] #mobile-nav,
+[data-contrast] [role="menu"] {
+  --stad-orange: #e74314;
+}
+
+/* A: white menu text and icons on the current orange (5.6:1). The logo stays black (logos are exempt). */
+[data-contrast="white"] #header nav a,
+[data-contrast="white"] #header button {
+  color: #fff !important;
+}
+[data-contrast="white"] #header button:hover,
+[data-contrast="white"] #header button[data-state="open"] {
+  background-color: rgb(255 255 255 / 0.15) !important;
+}
+
+/* B: black menu text at 24 px, which counts as "large" (needs only 3:1; it's 3.3:1). */
+[data-contrast="large"] #header nav a {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+/* C: the orange bands (header, page titles, Home) in a brighter orange, 4.7:1 with black. Buttons
+   and orange links on the light background keep the current orange: white or pale on the brighter
+   one would fail instead. */
+[data-contrast="brighter"] .bg-orange {
+  background-color: #e74314 !important;
+}

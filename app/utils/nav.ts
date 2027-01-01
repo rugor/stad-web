@@ -14,7 +14,7 @@ export const formatDate = (date: string) =>
 const ACCESSIBILITY = { label: 'Accessibility', to: '/accessibility/' }
 /**
  * The "More" pages (header chevron, phone menu, footer): Site settings → Footer links, then the
- * Accessibility page (pages/accessibility.vue), which is always listed.
+ * Accessibility page (a WordPress page, slug "accessibility"), which is always listed.
  */
 export const morePages = (footer: { label: string, to: string }[]) =>
   footer.some((p) => p.to === ACCESSIBILITY.to) ? footer : [...footer, ACCESSIBILITY]
