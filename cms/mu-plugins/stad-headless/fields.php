@@ -3,7 +3,8 @@
  * Secure Custom Fields groups, defined in code so every copy of the CMS has the same fields and
  * they can't be changed by accident in the admin (they show there as "local" groups).
  *
- *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs)
+ *  Home page (slug "home"):     tagline, hero_image (ID), cta_label, cta_url, cta_new_tab, hero_slides (IDs);
+ *                                 council_show, council_heading, council_asks (repeater: title, text) — numbered cards above "Latest"
  *  Support page (slug "support"): support_links (repeater: label, url, description)
  *  Any page:                    show_map — the map of our buildings under the page's heading;
  *                                 image_rows (repeater: label, images, videos) — an image grid (photos and short videos)
@@ -45,6 +46,19 @@ add_action('acf/include_fields', function () {
 			['key' => 'field_stad_hero_slides', 'name' => 'hero_slides', 'label' => 'Slides (photos of the building)', 'type' => 'gallery',
 				'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp',
 				'instructions' => 'Shown after the name and button, as a slider (drag the photos to change their order). Each photo\'s Alternative Text describes it; its Caption is shown under it. Empty: no slider.'],
+			['key' => 'field_stad_council_show', 'name' => 'council_show', 'label' => 'Show "What we\'re asking Council"', 'type' => 'true_false',
+				'ui' => 1, 'default_value' => 1,
+				'instructions' => 'Numbered cards on Home, above "Latest". Off: the section is hidden (the cards are kept).'],
+			['key' => 'field_stad_council_heading', 'name' => 'council_heading', 'label' => 'Cards heading', 'type' => 'text',
+				'placeholder' => 'What we\'re asking Council',
+				'instructions' => 'Empty: "What we\'re asking Council".'],
+			['key' => 'field_stad_council_asks', 'name' => 'council_asks', 'label' => 'Cards', 'type' => 'repeater',
+				'layout' => 'block', 'button_label' => 'Add card', 'max' => 6,
+				'instructions' => 'One card each, numbered in this order (drag to reorder). Three fit one row on wide screens.',
+				'sub_fields' => [
+					['key' => 'field_stad_council_ask_title', 'name' => 'title', 'label' => 'Title', 'type' => 'text', 'required' => 1],
+					['key' => 'field_stad_council_ask_text', 'name' => 'text', 'label' => 'Text', 'type' => 'textarea', 'rows' => 2, 'new_lines' => ''],
+				]],
 		],
 	]);
 
