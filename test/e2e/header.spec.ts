@@ -111,3 +111,16 @@ test('desktop: the chevron after the menu opens the Footer links ("More"); Escap
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect(new URL(page.url()).pathname).not.toBe('/')
 })
+
+test('the first Tab shows "Skip to content", which moves focus past the header to the page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard')
+  await page.goto('/posts/')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  expect(await page.evaluate(() => !!document.activeElement?.closest('main, footer, section'))).toBe(true)
+})
