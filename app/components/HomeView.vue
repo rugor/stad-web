@@ -15,7 +15,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
     <!-- The Home page's text, on the same left edge as the cards and "Latest"; its headings (h2)
          the same size as theirs. -->
     <section v-if="page.contentHtml.trim()" class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
-      <div class="max-w-3xl [&_h2]:mt-0 [&_h2]:mb-6 [&_h2]:text-2xl md:[&_h2]:text-3xl">
+      <div class="mx-auto max-w-3xl text-center [&_h2]:mt-0 [&_h2]:mb-6 [&_h2]:text-2xl md:[&_h2]:text-3xl">
         <ContentHtml :html="page.contentHtml" />
       </div>
     </section>
