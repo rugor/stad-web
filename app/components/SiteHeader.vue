@@ -12,7 +12,7 @@ const route = useRoute()
 const searchOpen = useSearchOpen()
 const { data: settings } = await useSettings()
 const moreOpen = ref(false)
-const moreActive = computed(() => settings.value.footer.some((item) => isNavActive(item.to, route.path)))
+const moreActive = computed(() => morePages(settings.value.footer).some((item) => isNavActive(item.to, route.path)))
 </script>
 
 <template>
@@ -38,7 +38,7 @@ const moreActive = computed(() => settings.value.footer.some((item) => isNavActi
               {{ item.label }}
             </NuxtLink>
           </li>
-          <li v-if="settings.footer.length" class="-ml-5">
+          <li class="-ml-5">
             <DropdownMenuRoot v-model:open="moreOpen" :modal="false">
               <DropdownMenuTrigger as-child>
                 <Button
@@ -62,7 +62,7 @@ const moreActive = computed(() => settings.value.footer.some((item) => isNavActi
                   :side-offset="6"
                   class="z-40 min-w-48 rounded-md bg-ink py-2 shadow-lg data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none"
                 >
-                  <DropdownMenuItem v-for="item in settings.footer" :key="item.to" as-child>
+                  <DropdownMenuItem v-for="item in morePages(settings.footer)" :key="item.to" as-child>
                     <NuxtLink
                       :to="item.to"
                       class="block px-5 py-2 font-display text-base tracking-wide text-white/80 outline-none hover:text-orange focus-visible:text-orange data-highlighted:text-orange aria-[current=page]:text-orange"

@@ -32,7 +32,7 @@ async function items(type) {
 const SPECIAL = new Set(['home', 'support'])
 const [posts, wpPages] = await Promise.all([items('posts'), items('pages')])
 const expected = [
-  '/', '/posts/', '/support/',
+  '/', '/posts/', '/support/', '/accessibility/',
   ...posts.map((x) => `/posts/${x.slug}/`),
   ...wpPages.filter((x) => !SPECIAL.has(x.slug)).map((x) => `/${x.slug}/`),
 ]

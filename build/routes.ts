@@ -17,7 +17,7 @@ async function fetchAll(cmsUrl: string, type: string): Promise<Item[]> {
   return items
 }
 
-export const STATIC_ROUTES = ['/', '/posts/', '/support/']
+export const STATIC_ROUTES = ['/', '/posts/', '/support/', '/accessibility/']
 
 // The public path of each CMS item. Home is "/"; any other page is /<slug>/.
 const PATHS = {
