@@ -24,7 +24,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
          the "Show" switch or when empty. -->
     <section v-if="page.asks" aria-labelledby="asks-heading">
       <div class="mx-auto max-w-6xl px-4 pb-12 md:px-8 md:pb-16" :class="page.contentHtml.trim() ? 'pt-0' : 'pt-12 md:pt-16'">
-        <h2 id="asks-heading" class="mb-8 text-2xl md:text-3xl">{{ page.asks.heading }}</h2>
+        <h2 id="asks-heading" class="mb-8 text-center text-2xl md:text-3xl">{{ page.asks.heading }}</h2>
         <ul class="grid gap-6 md:grid-cols-3">
           <li v-for="(a, i) in page.asks.items" :key="i">
             <Card class="h-full gap-3 py-6">
