@@ -73,11 +73,11 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
         <div class="edge pointer-events-none absolute inset-y-0 right-0 z-10 bg-linear-to-l from-orange to-orange/0" aria-hidden="true" />
 
         <!-- Arrows over the fades, level with the middle of the photos. -->
-        <Button variant="ghost" size="icon-lg" class="arrow absolute left-0 z-20 size-9 md:size-12 lg:size-14 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:left-1 lg:left-4" :class="!ready && 'invisible'" aria-label="Previous slide" @click="carousel?.previous()">
-          <ChevronLeft class="size-8 md:size-10 lg:size-12" aria-hidden="true" />
+        <Button variant="ghost" size="icon-lg" class="arrow absolute left-0 z-20 size-9 md:size-14 lg:size-16 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:left-1 lg:left-4" :class="!ready && 'invisible'" aria-label="Previous slide" @click="carousel?.previous()">
+          <ChevronLeft class="size-9 md:size-12 lg:size-14" aria-hidden="true" />
         </Button>
-        <Button variant="ghost" size="icon-lg" class="arrow absolute right-0 z-20 size-9 md:size-12 lg:size-14 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:right-1 lg:right-4" :class="!ready && 'invisible'" aria-label="Next slide" @click="carousel?.next()">
-          <ChevronRight class="size-8 md:size-10 lg:size-12" aria-hidden="true" />
+        <Button variant="ghost" size="icon-lg" class="arrow absolute right-0 z-20 size-9 md:size-14 lg:size-16 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:right-1 lg:right-4" :class="!ready && 'invisible'" aria-label="Next slide" @click="carousel?.next()">
+          <ChevronRight class="size-9 md:size-12 lg:size-14" aria-hidden="true" />
         </Button>
       </div>
 
