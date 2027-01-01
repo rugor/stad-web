@@ -30,12 +30,22 @@ describe('photos() with videos', () => {
     expect(v!.img.src).toMatch(/^data:image\/svg\+xml/)
     expect([v!.img.width, v!.img.height]).toEqual([1920, 1080])
   })
+  it('plays the smaller web copy once it exists (same shape); a .mov original becomes mp4', () => {
+    const web = `${CMS}/wp-content/uploads/clip-web.mp4`
+    const [v] = photos([20], CMS, lk([{ ...VIDEO, mime_type: 'video/quicktime', web_src: web }, COVER]), true)
+    expect(v!.video).toEqual({ src: web, width: 1920, height: 1080, mime: 'video/mp4' })
+  })
   it('videos are left out where only photos belong (Home slider)', () => {
     expect(photos([20, 22], CMS, lk([VIDEO, COVER, PHOTO]))).toHaveLength(1)
   })
 })
 
 describe('addContentVideos', () => {
+  it('a Video block (original URL in the text) plays the web copy', () => {
+    const web = `${CMS}/wp-content/uploads/clip-web.mp4`
+    const out = addContentVideos(`<figure class="wp-block-video"><video controls src="${VIDEO.source_url}"></video></figure>`, lk([{ ...VIDEO, web_src: web }, COVER]).media, CMS)
+    expect(out).toContain(`data-video-src="${web}"`)
+  })
   it('turns a Video block into its cover with blur-up, keeping the caption', () => {
     const html = `<figure class="wp-block-video"><video controls src="${VIDEO.source_url}"></video><figcaption class="wp-element-caption">Rally</figcaption></figure>`
     const out = addContentVideos(html, lk([VIDEO, COVER]).media, CMS)

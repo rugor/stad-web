@@ -102,6 +102,8 @@ export interface WpMedia {
   lqip?: string | null
   /** Videos: the cover image (video.php; the video's Featured image); null if none. */
   poster?: { id: number } | null
+  /** Smaller web copy of a video (video.php), once made; null until then. */
+  web_src?: string | null
 }
 
 // ---------- normalized ----------
