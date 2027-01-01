@@ -35,14 +35,16 @@ async function settled(page: Page) {
     return a === await x()
   }).toBe(true)
 }
-const dot = (page: Page, n: number) => page.getByRole('button', { name: new RegExp(`^Slide ${n} of 4`) })
+/** The counter under the slider reads "n / 4" ("Slide n of 4" to screen readers). */
+const at = (page: Page, n: number) => expect(page.locator('.home-slider .counter')).toHaveText(`Slide ${n} / of 4`)
 
 test.describe('home slider', () => {
   test('starts on the intro (name, button, illustration); the neighbours peek in at both edges behind a fade', async ({ page }) => {
     const slider = await openHome(page)
     await expect(page.locator('h1')).toHaveText('Stadacona Tenants Collective')
     await expect(slider.getByRole('link', { name: 'Sign petition' })).toHaveAttribute('href', '/support/')
-    await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true')
+    await at(page, 1)
+    await expect(page.locator('.home-slider .counter')).toHaveAttribute('aria-live', 'polite')
     await settled(page)
     const vw = page.viewportSize()!.width
     // wrapAround: the last photo on the left, the first photo on the right, each partly on screen.
@@ -58,10 +60,10 @@ test.describe('home slider', () => {
     await expect(edges.first()).toHaveCSS('background-image', /linear-gradient\(to right.*rgb\(189, 55, 16\)/)
   })
 
-  test('arrows, dots and keys move it, wrapping around; photos show their caption', async ({ page }) => {
+  test('arrows and keys move it (the counter follows), wrapping around; photos show their caption', async ({ page }) => {
     const slider = await openHome(page)
     await page.getByRole('button', { name: 'Next slide' }).click()
-    await expect(dot(page, 2)).toHaveAttribute('aria-current', 'true')
+    await at(page, 2)
     await expect(slider.locator('.slide.is-selected figcaption')).toHaveText('The Stadacona in 2026. (Photo: STC)')
     await expect(slider.locator('.slide.is-selected img')).toHaveAttribute('alt', 'The front of the Stadacona')
     await settled(page)
@@ -79,15 +81,13 @@ test.describe('home slider', () => {
       expect(name === 'Previous slide' ? b.x + b.width <= img.x + 1 : b.x >= img.x + img.width - 1, `${name} ${JSON.stringify(b)} ${JSON.stringify(img)}`).toBe(true)
     }
     await expect(page.getByRole('button', { name: 'Next slide' })).toHaveCSS('color', 'rgb(17, 17, 17)')
-    await dot(page, 4).click()
-    await expect(dot(page, 4)).toHaveAttribute('aria-current', 'true')
-    await page.getByRole('button', { name: 'Next slide' }).click()
-    await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true')
     await page.getByRole('button', { name: 'Previous slide' }).click()
-    await expect(dot(page, 4)).toHaveAttribute('aria-current', 'true')
+    await at(page, 1)
+    await page.getByRole('button', { name: 'Previous slide' }).click()
+    await at(page, 4)
     await slider.locator('.flickity-enabled').focus()
     await page.keyboard.press('ArrowRight')
-    await expect(dot(page, 1)).toHaveAttribute('aria-current', 'true')
+    await at(page, 1)
   })
 })
 
