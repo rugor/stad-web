@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Home (pages/index.vue and /preview/ of the Home page): the hero (HomeHero: the window
 // illustration, name and button, plus the building's photos as a slider when there are any),
-// the Home page's text, the latest posts and a call to support.
+// the Home page's text, "What we're asking Council" (numbered cards, when on), the latest posts
+// and a call to support.
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
 defineProps<{ page: PageDetail, posts: PostSummary[] }>()
@@ -13,6 +14,26 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
 
     <section v-if="page.contentHtml.trim()" class="mx-auto max-w-3xl px-4 py-12 md:py-16">
       <ContentHtml :html="page.contentHtml" />
+    </section>
+
+    <!-- Home page → Cards (numbered in order); hidden with the "Show" switch or when empty. -->
+    <section v-if="page.asks" aria-labelledby="asks-heading">
+      <div class="mx-auto max-w-6xl px-4 pb-12 md:px-8 md:pb-16" :class="page.contentHtml.trim() ? 'pt-0' : 'pt-12 md:pt-16'">
+        <h2 id="asks-heading" class="mb-8 text-2xl md:text-3xl">{{ page.asks.heading }}</h2>
+        <ol class="grid gap-6 md:grid-cols-3">
+          <li v-for="(a, i) in page.asks.items" :key="i">
+            <Card class="h-full gap-3 py-6">
+              <CardHeader class="gap-3">
+                <span class="font-display text-4xl leading-none text-orange" aria-hidden="true">{{ i + 1 }}</span>
+                <h3 class="font-display text-xl">{{ a.title }}</h3>
+              </CardHeader>
+              <CardContent v-if="a.text">
+                <p class="text-muted-foreground">{{ a.text }}</p>
+              </CardContent>
+            </Card>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section v-if="posts.length" class="bg-glass">

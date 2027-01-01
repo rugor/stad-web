@@ -35,6 +35,10 @@ export interface WpFields {
   cta_label?: string
   cta_url?: string
   cta_new_tab?: boolean | 0 | 1 | '0' | '1'
+  /** Home: "What we're asking Council" cards (on unless turned off). */
+  council_show?: boolean | 0 | 1 | '' | '0' | '1' | null
+  council_heading?: string
+  council_asks?: { title?: string, text?: string }[] | false | null | ''
   // Support page
   support_links?: WpSupportLink[] | false | null
   [key: string]: unknown
@@ -222,6 +226,8 @@ export interface PageDetail {
   cta: { label: string, to: string, external: boolean, newTab: boolean }
   /** Support: the link cards. */
   links: SupportLink[]
+  /** Home: "What we're asking Council", numbered cards above "Latest" (null: hidden or no cards). */
+  asks: { heading: string, items: { title: string, text: string }[] } | null
   seo: Seo
 }
 
