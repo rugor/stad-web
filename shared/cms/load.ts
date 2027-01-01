@@ -220,6 +220,18 @@ function supportLinks(f: WpFields, cmsUrl: string): SupportLink[] {
     })
 }
 
+export const DEFAULT_ASKS_HEADING = 'What we\u2019re asking Council'
+
+/** Home's "What we're asking Council" cards; null when turned off or there are none. */
+function councilAsks(f: WpFields): PageDetail['asks'] {
+  const off = f.council_show === false || f.council_show === 0 || f.council_show === '0' || f.council_show === ''
+  const items = (Array.isArray(f.council_asks) ? f.council_asks : [])
+    .map((r) => ({ title: (r?.title ?? '').trim(), text: (r?.text ?? '').trim() }))
+    .filter((r) => r.title)
+  if (off || !items.length) return null
+  return { heading: (f.council_heading ?? '').trim() || DEFAULT_ASKS_HEADING, items }
+}
+
 export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
   const title = decodeEntities(p.title.rendered)
   const html = contentHtml(p.content?.rendered, cmsUrl, lk)
@@ -247,6 +259,7 @@ export function pageDetail(p: WpPage, cmsUrl: string, lk: Lookups): PageDetail {
     gallery: photos(galleryIds(f), cmsUrl, lk, true),
     cta,
     links: supportLinks(f, cmsUrl),
+    asks: councilAsks(f),
     seo: yoastSeo({ title, description: describe(`${tagline} ${html}`) || title, image: hero?.src ?? null }, p.yoast_head_json, p.seo_noindex, path, cmsUrl),
   }
 }
