@@ -42,6 +42,16 @@ add_action('rest_api_init', function () {
 		},
 		'schema' => ['type' => ['object', 'null'], 'description' => 'Cover image of a video.', 'context' => ['view', 'edit'], 'readonly' => true],
 	]);
+	register_rest_field('attachment', 'web_src', [
+		'get_callback' => fn($object) => stad_hl_video_web_url((int) $object['id']),
+		'schema' => ['type' => ['string', 'null'], 'description' => 'Smaller web copy of a video.', 'context' => ['view', 'edit'], 'readonly' => true],
+	]);
+});
+
+// Deleting a video deletes its web copy (WordPress only knows about the original).
+add_action('delete_attachment', function ($id) {
+	$web = stad_hl_video_web_path((int) $id);
+	if ($web && is_file($web)) @unlink($web);
 });
 
 /**
