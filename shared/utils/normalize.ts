@@ -92,14 +92,17 @@ export function toImg(media: WpMedia | undefined, cmsUrl: string, alt?: string):
 
 // ---------- videos ----------
 
-/** A video's file, size and type; null for anything that isn't a video. */
+/**
+ * A video's file, size and type; null for anything that isn't a video. Plays the smaller web copy
+ * (video.php) once it exists; the size stays the original's (same shape).
+ */
 export function toVideo(media: WpMedia | undefined, cmsUrl: string): Video | null {
   if (!media?.source_url || !media.mime_type?.startsWith('video/')) return null
   return {
-    src: mapHost(media.source_url, cmsUrl),
+    src: mapHost(media.web_src || media.source_url, cmsUrl),
     width: media.media_details?.width ?? 0,
     height: media.media_details?.height ?? 0,
-    mime: media.mime_type,
+    mime: media.web_src ? 'video/mp4' : media.mime_type,
   }
 }
 

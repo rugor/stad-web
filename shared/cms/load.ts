@@ -76,7 +76,7 @@ const categoryMap = (cmsUrl: string) =>
 const rawPages = (cmsUrl: string) =>
   once(`pages:${cmsUrl}`, () => fetchAll<WpPage>(cmsUrl, 'pages', { _fields: ITEM_FIELDS }))
 
-export const MEDIA_FIELDS = 'id,alt_text,caption,media_details,source_url,mime_type,lqip,poster'
+export const MEDIA_FIELDS = 'id,alt_text,caption,media_details,source_url,mime_type,lqip,poster,web_src'
 
 /** All media once → id → record. */
 const mediaMap = (cmsUrl: string) =>
