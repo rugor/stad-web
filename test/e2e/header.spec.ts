@@ -124,15 +124,3 @@ test('the first Tab shows "Skip to content", which moves focus past the header t
   await page.keyboard.press('Tab')
   expect(await page.evaluate(() => !!document.activeElement?.closest('main, footer, section'))).toBe(true)
 })
-
-test('the Accessibility page is under "More" in the footer, the header chevron and the phone menu', async ({ page, isMobile }) => {
-  await page.goto('/')
-  await expect(page.locator('footer').getByRole('link', { name: 'Accessibility' })).toHaveAttribute('href', '/accessibility/')
-  if (isMobile) {
-    await page.getByRole('button', { name: 'Open menu' }).click()
-    await expect(page.locator('#mobile-nav').getByRole('link', { name: 'Accessibility' })).toHaveAttribute('href', '/accessibility/')
-  } else {
-    await page.getByRole('button', { name: 'More pages' }).click()
-    await expect(page.getByRole('menuitem', { name: 'Accessibility' })).toHaveAttribute('href', '/accessibility/')
-  }
-})

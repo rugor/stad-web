@@ -44,7 +44,7 @@ const year = new Date().getFullYear()
     <!-- For keyboard users: the first Tab shows this; it jumps past the header to the page. -->
     <a
       href="#main"
-      class="sr-only rounded-md bg-ink font-display focus:px-4 focus:py-3 text-base tracking-wide text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      class="sr-only rounded-md bg-ink font-display text-base tracking-wide text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-3"
     >Skip to content</a>
     <!-- Shown while open or sliding; under the header and page, which move aside to uncover it. -->
     <nav
@@ -65,20 +65,22 @@ const year = new Date().getFullYear()
           </NuxtLink>
         </li>
       </ul>
-      <!-- More pages (Site settings → Footer links, then Accessibility), under a heading like the footer's "More". -->
-      <h2 id="mobile-more" class="mt-10 mb-4 font-display text-xs tracking-wider text-white/60 uppercase">More</h2>
-      <ul class="space-y-4" aria-labelledby="mobile-more">
-        <li v-for="item in morePages(settings.footer)" :key="item.to">
-          <NuxtLink
-            :to="item.to"
-            class="font-display text-base tracking-wide text-white/80 hover:text-orange aria-[current=page]:text-orange"
-            :aria-current="isNavActive(item.to, route.path) ? 'page' : undefined"
-            @click="setOpen(false)"
-          >
-            {{ item.label }}
-          </NuxtLink>
-        </li>
-      </ul>
+      <!-- More pages (Site settings → Footer links), under a heading like the footer's "More". -->
+      <template v-if="settings.footer.length">
+        <h2 id="mobile-more" class="mt-10 mb-4 font-display text-xs tracking-wider text-white/60 uppercase">More</h2>
+        <ul class="space-y-4" aria-labelledby="mobile-more">
+          <li v-for="item in settings.footer" :key="item.to">
+            <NuxtLink
+              :to="item.to"
+              class="font-display text-base tracking-wide text-white/80 hover:text-orange aria-[current=page]:text-orange"
+              :aria-current="isNavActive(item.to, route.path) ? 'page' : undefined"
+              @click="setOpen(false)"
+            >
+              {{ item.label }}
+            </NuxtLink>
+          </li>
+        </ul>
+      </template>
       <SocialLinks compact class="mt-10 text-sm text-white/80 [&_a:hover]:text-white" />
     </nav>
 
@@ -106,10 +108,10 @@ const year = new Date().getFullYear()
               </li>
             </ul>
           </nav>
-          <nav aria-labelledby="footer-more">
+          <nav v-if="settings.footer.length" aria-labelledby="footer-more">
             <h2 id="footer-more" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">More</h2>
             <ul class="space-y-2">
-              <li v-for="item in morePages(settings.footer)" :key="item.to">
+              <li v-for="item in settings.footer" :key="item.to">
                 <NuxtLink :to="item.to" class="text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
               </li>
             </ul>
