@@ -20,18 +20,19 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
       </div>
     </section>
 
-    <!-- Home page → Cards, on an orange band; hidden with the "Show" switch or when empty. -->
-    <section v-if="page.asks" class="bg-orange text-ink" aria-labelledby="asks-heading">
-      <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
+    <!-- Home page → Cards, on the page colour like the text above (straight after it); hidden with
+         the "Show" switch or when empty. -->
+    <section v-if="page.asks" aria-labelledby="asks-heading">
+      <div class="mx-auto max-w-6xl px-4 pb-12 md:px-8 md:pb-16" :class="page.contentHtml.trim() ? 'pt-0' : 'pt-12 md:pt-16'">
         <h2 id="asks-heading" class="mb-8 text-2xl md:text-3xl">{{ page.asks.heading }}</h2>
         <ul class="grid gap-6 md:grid-cols-3">
           <li v-for="(a, i) in page.asks.items" :key="i">
-            <Card class="h-full gap-3 border-0 py-6 shadow-none">
+            <Card class="h-full gap-3 py-6">
               <CardHeader>
-                <h3 class="font-display text-xl">{{ a.title }}</h3>
+                <h3 class="font-display text-xl text-orange">{{ a.title }}</h3>
               </CardHeader>
               <CardContent v-if="a.text">
-                <p class="text-muted-foreground">{{ a.text }}</p>
+                <p class="text-ink">{{ a.text }}</p>
               </CardContent>
             </Card>
           </li>
