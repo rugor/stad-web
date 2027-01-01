@@ -44,7 +44,7 @@ const year = new Date().getFullYear()
     <!-- For keyboard users: the first Tab shows this; it jumps past the header to the page. -->
     <a
       href="#main"
-      class="sr-only rounded-md bg-ink px-4 py-3 font-display text-base tracking-wide text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      class="sr-only rounded-md bg-ink font-display focus:px-4 focus:py-3 text-base tracking-wide text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
     >Skip to content</a>
     <!-- Shown while open or sliding; under the header and page, which move aside to uncover it. -->
     <nav
