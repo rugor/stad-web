@@ -3,7 +3,7 @@
 // the intro alone, exactly as before. With slides it becomes a Flickity slider (as on
 // russellgordon.com, FlickityCarousel.vue): the intro first, then the photos of the building.
 // The neighbouring slides peek in at both edges and fade into the orange, a hint that there is
-// more to either side. Drag/swipe, the arrow buttons, the dots or the keyboard arrows move it.
+// more to either side. Drag/swipe, the arrow buttons or the keyboard arrows move it; a counter (2 / 5) shows where you are.
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import type { PageDetail } from '#shared/types/wp'
 
@@ -24,7 +24,6 @@ const flickityOptions = {
 }
 const cellsKey = computed(() => props.page.slides.map((s) => s.img.src).join('|'))
 const ratio = (img: { width: number, height: number }) => (img.width && img.height ? img.width / img.height : 1.5)
-const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1]!.img.alt || `Photo ${i}`)
 </script>
 
 <template>
@@ -35,7 +34,7 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 
     <div
       v-else
-      class="home-slider relative pt-2 pb-2 md:pt-3 md:pb-3"
+      class="home-slider relative pt-2 pb-1.5 md:pt-3 md:pb-2"
       role="region"
       aria-roledescription="carousel"
       aria-label="Introduction and photos of the building"
@@ -82,21 +81,10 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
         </Button>
       </div>
 
-      <div class="mt-2 flex items-center justify-center" :class="!ready && 'invisible'">
-        <ul class="flex items-center gap-1">
-          <li v-for="i in count" :key="i">
-            <button
-              type="button"
-              class="grid size-6 place-items-center rounded-full"
-              :aria-label="`Slide ${i} of ${count}: ${label(i - 1)}`"
-              :aria-current="current === i - 1 ? 'true' : undefined"
-              @click="carousel?.select(i - 1)"
-            >
-              <span class="block size-2.5 rounded-full bg-ink transition-opacity" :class="current === i - 1 ? 'opacity-100' : 'opacity-30 hover:opacity-60'" />
-            </button>
-          </li>
-        </ul>
-      </div>
+      <!-- Where you are, e.g. "2 / 5" (read out as "Slide 2 of 5"). -->
+      <p class="counter mt-2 md:mt-1 text-center font-display text-sm tracking-wide tabular-nums" :class="!ready && 'invisible'" aria-live="polite" aria-atomic="true">
+        <span class="sr-only">Slide </span>{{ current + 1 }}<span aria-hidden="true"> / </span><span class="sr-only"> of </span>{{ count }}
+      </p>
     </div>
   </section>
 </template>
@@ -106,14 +94,14 @@ const label = (i: number) => (i === 0 ? 'Introduction' : props.page.slides[i - 1
 .home-slider {
   --cell-w: 80vw;
   --gap: 0.75rem;
-  --slide-h: 34rem;
+  --slide-h: 28rem;
 }
 @media (min-width: 768px) {
   .home-slider {
     --cell-w: min(84vw, 80rem);
     --gap: 2rem;
-    /* As tall as the screen allows under the header, with room for the dots (max 44rem). */
-    --slide-h: clamp(30rem, calc(100svh - var(--header-h) - 5rem), 44rem);
+    /* Shorter than the screen under the header, so the page below peeks in (max 36rem). */
+    --slide-h: clamp(26rem, calc(100svh - var(--header-h) - 10rem), 36rem);
   }
 }
 .home-slider :deep(.slide) {
