@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Home (pages/index.vue and /preview/ of the Home page): the hero (HomeHero: the window
 // illustration, name and button, plus the building's photos as a slider when there are any),
-// the Home page's text, "What we're asking Council" (numbered cards, when on), the latest posts
+// the Home page's text, "What we're asking Council" (cards, when on), the latest posts
 // and a call to support.
 import type { PageDetail, PostSummary } from '#shared/types/wp'
 
@@ -12,19 +12,22 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
   <div>
     <HomeHero :page="page" />
 
-    <section v-if="page.contentHtml.trim()" class="mx-auto max-w-3xl px-4 py-12 md:py-16">
-      <ContentHtml :html="page.contentHtml" />
+    <!-- The Home page's text, on the same left edge as the cards and "Latest"; its headings (h2)
+         the same size as theirs. -->
+    <section v-if="page.contentHtml.trim()" class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
+      <div class="max-w-3xl [&_h2]:mt-0 [&_h2]:mb-6 [&_h2]:text-2xl md:[&_h2]:text-3xl">
+        <ContentHtml :html="page.contentHtml" />
+      </div>
     </section>
 
-    <!-- Home page → Cards (numbered in order); hidden with the "Show" switch or when empty. -->
-    <section v-if="page.asks" aria-labelledby="asks-heading">
-      <div class="mx-auto max-w-6xl px-4 pb-12 md:px-8 md:pb-16" :class="page.contentHtml.trim() ? 'pt-0' : 'pt-12 md:pt-16'">
+    <!-- Home page → Cards, on an orange band; hidden with the "Show" switch or when empty. -->
+    <section v-if="page.asks" class="bg-orange text-ink" aria-labelledby="asks-heading">
+      <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
         <h2 id="asks-heading" class="mb-8 text-2xl md:text-3xl">{{ page.asks.heading }}</h2>
-        <ol class="grid gap-6 md:grid-cols-3">
+        <ul class="grid gap-6 md:grid-cols-3">
           <li v-for="(a, i) in page.asks.items" :key="i">
-            <Card class="h-full gap-3 py-6">
-              <CardHeader class="gap-3">
-                <span class="font-display text-4xl leading-none text-orange" aria-hidden="true">{{ i + 1 }}</span>
+            <Card class="h-full gap-3 border-0 py-6 shadow-none">
+              <CardHeader>
                 <h3 class="font-display text-xl">{{ a.title }}</h3>
               </CardHeader>
               <CardContent v-if="a.text">
@@ -32,7 +35,7 @@ defineProps<{ page: PageDetail, posts: PostSummary[] }>()
               </CardContent>
             </Card>
           </li>
-        </ol>
+        </ul>
       </div>
     </section>
 
