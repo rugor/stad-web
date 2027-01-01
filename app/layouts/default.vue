@@ -41,6 +41,11 @@ const year = new Date().getFullYear()
 
 <template>
   <div class="min-h-dvh overflow-x-clip">
+    <!-- For keyboard users: the first Tab shows this; it jumps past the header to the page. -->
+    <a
+      href="#main"
+      class="sr-only rounded-md bg-ink px-4 py-3 font-display text-base tracking-wide text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+    >Skip to content</a>
     <!-- Shown while open or sliding; under the header and page, which move aside to uncover it. -->
     <nav
       v-show="open || sliding"
@@ -82,7 +87,7 @@ const year = new Date().getFullYear()
     <SiteHeader :offset="offset" :menu-open="open" @toggle="setOpen(!open)" />
 
     <div class="canvas-sliding relative z-20 flex min-h-dvh flex-col bg-background pt-(--header-h)" :style="open || sliding ? { transform: offset } : undefined">
-      <main class="flex-1">
+      <main id="main" tabindex="-1" class="flex-1 scroll-mt-(--header-h) outline-none">
         <slot />
       </main>
       <!-- Not on Unsubscribe: signing up right under unsubscribing would confuse. -->
