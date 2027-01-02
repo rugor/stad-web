@@ -71,7 +71,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
-    exclude: ['/preview/**', '/unsubscribe/**'],
+    exclude: ['/preview/**', '/unsubscribe/**', '/dev/**'],
   },
 
   nitro: {
