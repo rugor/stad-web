@@ -67,12 +67,18 @@ test.describe('home slider', () => {
     await expect(slider.locator('.slide.is-selected figcaption')).toHaveCount(0)
     await expect(slider.locator('.slide.is-selected img')).toHaveAttribute('alt', 'The front of the Stadacona')
     await settled(page)
-    // The whole photo shows, at its own proportions (1600 × 1000), on the slide's bottom edge.
+    // Desktop: the whole photo shows at its own proportions (1600 × 1000), on the slide's bottom
+    // edge (equal space around the counter). Phones: as tall as the slide, like every slide (a photo
+    // wider than the slide is trimmed at its sides).
     const img = (await slider.locator('.slide.is-selected img').boundingBox())!
-    expect(Math.abs(img.width / img.height - 1.6)).toBeLessThan(0.02)
-    // The photo content ends on the slide's bottom edge (equal space around the counter).
     const slide = (await slider.locator('.slide.is-selected').boundingBox())!
-    expect(Math.abs(img.y + img.height - (slide.y + slide.height))).toBeLessThan(2)
+    if (page.viewportSize()!.width >= 768) {
+      expect(Math.abs(img.width / img.height - 1.6)).toBeLessThan(0.02)
+      expect(Math.abs(img.y + img.height - (slide.y + slide.height))).toBeLessThan(2)
+    } else {
+      expect(Math.abs(img.height - slide.height)).toBeLessThan(2)
+      expect(Math.abs(img.y - slide.y)).toBeLessThan(2)
+    }
     // The arrows sit over the fades, level with the middle of the slide, in black.
     for (const name of ['Previous slide', 'Next slide']) {
       const b = (await page.getByRole('button', { name }).boundingBox())!

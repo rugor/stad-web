@@ -93,7 +93,8 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
 .home-slider {
   --cell-w: 80vw;
   --gap: 0.75rem;
-  --slide-h: 28rem;
+  /* Phones: just taller than the first slide's content, so every photo can be that tall too. */
+  --slide-h: 19rem;
 }
 @media (min-width: 768px) {
   .home-slider {
@@ -121,13 +122,30 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
   width: auto;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end; /* on the slide's bottom edge, so the counter's spacing is exact */
+  justify-content: center; /* phones: centred, like the first slide */
+}
+@media (min-width: 768px) {
+  .home-slider :deep(.slide.photo) {
+    justify-content: flex-end; /* on the slide's bottom edge, so the counter's spacing is exact */
+  }
 }
 .home-slider :deep(.photo-img) {
   display: block;
   width: min(var(--cell-w), var(--photo-h) * var(--ratio));
   aspect-ratio: var(--ratio);
   height: auto;
+}
+/* Phones: every photo is the slide's height, as on desktop; one wider than the slide is trimmed at
+   its sides (centred) rather than shrunk. */
+@media (max-width: 767px) {
+  .home-slider :deep(.photo-img) {
+    height: var(--slide-h);
+    aspect-ratio: auto;
+    object-fit: cover; /* when the photo has no blur-up wrapper */
+  }
+  .home-slider :deep(.photo-img img) {
+    object-fit: cover;
+  }
 }
 /* With a blur-up placeholder the photo is inside a wrapper (BlurImg): fill it. */
 .home-slider :deep(.photo-img img) {
