@@ -12,11 +12,14 @@ const { data: settings } = await useSettings()
 <template>
   <div>
     <section class="bg-orange text-ink">
-      <div class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+      <!-- The header's grid: the title lines up with the logo. -->
+      <div class="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
         <h1 class="text-4xl uppercase md:text-6xl">{{ page.title }}</h1>
       </div>
     </section>
-    <div class="mx-auto max-w-3xl space-y-12 px-4 py-10 md:py-16">
+    <!-- The text column starts at the title's (and the logo's) left edge. -->
+    <div class="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
+      <div class="max-w-3xl space-y-12">
       <ContentHtml v-if="page.contentHtml.trim()" :html="page.contentHtml" />
       <ul v-if="page.links.length" class="grid gap-4 sm:grid-cols-2">
         <li v-for="l in page.links" :key="l.url + l.label">
@@ -40,6 +43,7 @@ const { data: settings } = await useSettings()
         <p class="text-muted-foreground">Questions, press, or want to get involved? Email the collective.</p>
         <ContactEmail />
       </section>
+      </div>
     </div>
   </div>
 </template>

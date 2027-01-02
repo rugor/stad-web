@@ -34,7 +34,7 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
 
     <div
       v-else
-      class="home-slider relative pt-2 pb-1.5 md:pt-3 md:pb-2"
+      class="home-slider relative pt-2 md:pt-3"
       role="region"
       aria-roledescription="carousel"
       aria-label="Introduction and photos of the building"
@@ -52,11 +52,12 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
             <HomeHeroIntro :page="page" in-slider />
           </div>
           <!-- A photo at its own proportions, never cropped: as tall as the slide allows (or as wide),
-               centred in the slide's height, its caption underneath. -->
+               on the slide's bottom edge, its caption underneath. -->
           <figure
             v-for="(s, i) in page.slides"
             :key="s.img.src"
             class="slide photo"
+            :class="s.captionHtml.trim() && 'has-caption'"
             role="group"
             aria-roledescription="slide"
             :aria-label="`${i + 2} of ${count}`"
@@ -64,7 +65,7 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
             <!-- Sized from the photo's known proportions, so Flickity can place it before it loads. -->
             <BlurImg :img="s.img" sizes="(min-width: 768px) 84vw, 80vw" loading="lazy" class="photo-img" :style="{ '--ratio': ratio(s.img) }" />
             <!-- eslint-disable-next-line vue/no-v-html -- the Media Library caption (photo credit), from the CMS -->
-            <figcaption class="caption mt-2 line-clamp-2 text-left text-sm text-ink" v-html="s.captionHtml" />
+            <figcaption v-if="s.captionHtml.trim()" class="caption mt-2 line-clamp-2 text-left text-sm text-ink" v-html="s.captionHtml" />
           </figure>
         </FlickityCarousel>
 
@@ -72,7 +73,7 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
         <div class="edge pointer-events-none absolute inset-y-0 left-0 z-10 bg-linear-to-r from-orange to-orange/0" aria-hidden="true" />
         <div class="edge pointer-events-none absolute inset-y-0 right-0 z-10 bg-linear-to-l from-orange to-orange/0" aria-hidden="true" />
 
-        <!-- Arrows over the fades, level with the middle of the photos. -->
+        <!-- Arrows over the fades, level with the middle of the slides. -->
         <Button variant="ghost" size="icon-lg" class="arrow absolute left-0 z-20 size-9 md:size-14 lg:size-16 -translate-y-1/2 text-ink hover:bg-ink/10 hover:text-ink md:left-1 lg:left-4" :class="!ready && 'invisible'" aria-label="Previous slide" @click="carousel?.previous()">
           <ChevronLeft class="size-9 md:size-12 lg:size-14" aria-hidden="true" />
         </Button>
@@ -81,8 +82,9 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
         </Button>
       </div>
 
-      <!-- Where you are, e.g. "2 / 5" (read out as "Slide 2 of 5"). -->
-      <p class="counter mt-2 md:mt-1 text-center font-display text-sm tracking-wide tabular-nums" :class="!ready && 'invisible'" aria-live="polite" aria-atomic="true">
+      <!-- Where you are, e.g. "2 / 5" (read out as "Slide 2 of 5"), with the same space above and
+           below: the slides' content ends at their bottom edge (see .slide.photo). -->
+      <p class="counter py-3 text-center font-display text-sm leading-none tracking-wide tabular-nums" :class="!ready && 'invisible'" aria-live="polite" aria-atomic="true">
         <span class="sr-only">Slide </span>{{ current + 1 }}<span aria-hidden="true"> / </span><span class="sr-only"> of </span>{{ count }}
       </p>
     </div>
@@ -113,17 +115,19 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
 .home-slider :deep(.flickity-carousel:not(.flickity-enabled)) {
   padding-left: calc((100% - var(--cell-w)) / 2);
 }
-/* Photos: as wide as their proportions allow at the photo height (the slide less the caption
-   lines), or narrower when that would be wider than a slide. */
-.home-slider {
-  --caption-h: 3rem; /* gap + two lines */
-  --photo-h: calc(var(--slide-h) - var(--caption-h));
+/* Photos: as wide as their proportions allow at the photo height (the slide, less two caption
+   lines if the photo has a caption), or narrower when that would be wider than a slide. */
+.home-slider :deep(.slide.photo) {
+  --photo-h: var(--slide-h);
+}
+.home-slider :deep(.slide.photo.has-caption) {
+  --photo-h: calc(var(--slide-h) - 3rem); /* gap + two lines */
 }
 .home-slider :deep(.slide.photo) {
   width: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end; /* on the slide's bottom edge, so the counter's spacing is exact */
 }
 .home-slider :deep(.photo-img) {
   display: block;
@@ -141,10 +145,9 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
 .home-slider :deep(.caption) {
   width: 0;
   min-width: 100%;
-  min-height: 2.5rem;
 }
 .home-slider .arrow {
-  top: calc(var(--photo-h) / 2);
+  top: calc(var(--slide-h) / 2);
 }
 .home-slider .edge {
   /* Two thirds of the uncovered strip at each side, from the screen edge (owner: the fade's spread

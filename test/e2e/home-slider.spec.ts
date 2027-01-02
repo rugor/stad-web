@@ -74,10 +74,13 @@ test.describe('home slider', () => {
     expect(cap.y).toBeGreaterThanOrEqual(img.y + img.height)
     expect(Math.abs(cap.x - img.x)).toBeLessThan(1)
     await expect(slider.locator('.slide.is-selected figcaption')).toHaveCSS('text-align', 'left')
-    // The arrows sit over the fades, level with the middle of the photo, in black.
+    // The photo content ends on the slide's bottom edge (equal space around the counter).
+    const slide = (await slider.locator('.slide.is-selected').boundingBox())!
+    expect(Math.abs(cap.y + cap.height - (slide.y + slide.height))).toBeLessThan(2)
+    // The arrows sit over the fades, level with the middle of the slide, in black.
     for (const name of ['Previous slide', 'Next slide']) {
       const b = (await page.getByRole('button', { name }).boundingBox())!
-      expect(Math.abs(b.y + b.height / 2 - (img.y + img.height / 2))).toBeLessThan(img.height * 0.1 + 4)
+      expect(Math.abs(b.y + b.height / 2 - (slide.y + slide.height / 2))).toBeLessThan(12)
       expect(name === 'Previous slide' ? b.x + b.width <= img.x + 1 : b.x >= img.x + img.width - 1, `${name} ${JSON.stringify(b)} ${JSON.stringify(img)}`).toBe(true)
     }
     await expect(page.getByRole('button', { name: 'Next slide' })).toHaveCSS('color', 'rgb(17, 17, 17)')
