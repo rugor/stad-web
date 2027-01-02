@@ -25,6 +25,8 @@ export default defineNuxtConfig({
   gtag: {
     enabled: !!process.env.NUXT_PUBLIC_GTAG_ID,
     id: process.env.NUXT_PUBLIC_GTAG_ID,
+    // Anonymous statistics only (the Privacy page says so): no Google signals, no ad personalisation.
+    config: { allow_google_signals: false, allow_ad_personalization_signals: false },
   },
 
   runtimeConfig: {
