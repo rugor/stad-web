@@ -19,7 +19,7 @@ defineProps<{ page: PageDetail }>()
          to the search button's right edge. -->
     <div class="mx-auto max-w-6xl space-y-12 px-4 py-10 md:px-8 md:py-16">
       <BuildingsMap v-if="page.showMap" />
-      <!-- Documents / Links: an icon on each link (see .link-icons below). -->
+      <!-- Documents: an icon on each link (see .link-icons below). -->
       <div v-if="page.contentHtml.trim()" :class="page.slug === 'documents' && 'link-icons'">
         <ContentHtml :html="page.contentHtml" />
       </div>
@@ -33,7 +33,7 @@ defineProps<{ page: PageDetail }>()
 </template>
 
 <style scoped>
-/* Documents / Links: a file (an upload: PDF, Word …) gets a document icon before it; a link to
+/* Documents: a file (an upload: PDF, Word …) gets a document icon before it; a link to
    another site a link icon before it and the up-right arrow after it (as on Support). Lucide icons
    (FileText, Link, ArrowUpRight) in the link's colour, so editors only paste links. */
 .link-icons :deep(a[href*="/wp-content/uploads/"]),
