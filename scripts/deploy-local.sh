@@ -36,7 +36,8 @@ NODE_BIN="$HOME/.nvm/versions/node/v22.23.1/bin"
 
 # Files on the server that DreamHost or Google own: never deleted (same list as deploy.yml).
 SITE_EXCLUDES=(--exclude='.well-known/' --exclude='.dh-*' --exclude='favicon.gif' --exclude='google*.html' --exclude='BingSiteAuth.xml')
-SITE_RSYNC=(rsync -rlz --checksum --delete-after --delay-updates --itemize-changes "${SITE_EXCLUDES[@]}")
+# Old builds' /_nuxt/ files are kept (open tabs still work); deploy.yml prunes them after 30 days.
+SITE_RSYNC=(rsync -rlz --checksum --delete-after --delay-updates --itemize-changes "${SITE_EXCLUDES[@]}" --filter='P /_nuxt/**')
 CMS_R="$STAD_HOST:$STAD_CMS_PATH"
 # The CMS copies, as in deploy-cms.yml (--delete only inside folders this repo owns). The Mac's
 # rsync has no --mkpath; the folders already exist on the server.

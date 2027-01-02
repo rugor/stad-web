@@ -93,14 +93,23 @@ jobs:
           DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
         run: |
           set -euo pipefail
-          # Never delete DreamHost-managed or verification files.
+          # Never delete DreamHost-managed or verification files. The previous builds' /_nuxt/ files
+          # are kept too (P = protect): a tab opened before this deploy still loads its own scripts
+          # and build index, instead of showing "Page not found" on its next click. Pruned below.
           rsync -rlz --checksum --delete-after --delay-updates --itemize-changes $DRY \
             --exclude='.well-known/' --exclude='.dh-*' --exclude='favicon.gif' \
             --exclude='google*.html' --exclude='BingSiteAuth.xml' \
-            \
+            --filter='P /_nuxt/**' \
             -e "ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22}" \
             .output/public/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/" | tee /tmp/rsync.log | tail -40
           echo "Files changed: $(grep -c '^[<>c*]' /tmp/rsync.log || true)" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Old builds' /_nuxt/ files: deleted once over 30 days old, never one the current build uses.
+          if [ -z "$DRY" ]; then
+            (cd .output/public && find _nuxt -type f) > /tmp/current-nuxt.txt
+            SSH="ssh -i $HOME/.ssh/deploy_key -p ${DEPLOY_PORT:-22} $DEPLOY_USER@$DEPLOY_HOST"
+            $SSH "cat > /tmp/stad-current-nuxt.txt" < /tmp/current-nuxt.txt
+            $SSH "cd '$DEPLOY_PATH' && find _nuxt -type f -mtime +30 | grep -vxF -f /tmp/stad-current-nuxt.txt | xargs -r rm -f; find _nuxt -type d -empty -delete; rm -f /tmp/stad-current-nuxt.txt"
+          fi
 
       - name: Smoke test
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}

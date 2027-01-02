@@ -20,11 +20,32 @@ function staticSafe<T>(key: string, load: () => Promise<T>): () => Promise<T> {
     if (import.meta.server) return load()
     // Dev, in-site navigation: the dev server loads it (server/api/dev-content.get.ts).
     if (import.meta.dev) return $fetch<T>('/api/dev-content', { query: { key } })
+    // Captured before any await (composables need the component's context).
+    const navigating = !useNuxtApp().isHydrating
+    const path = useRoute().fullPath
     const home = await loadPayload('/').catch(() => null)
     const hit = home?.data?.[key]
     if (hit !== undefined) return hit as T
+    // In-site navigation to a page whose data this tab can't find: usually a tab opened before a
+    // deploy. Load the page fresh (its own HTML has the data) instead of flashing "Page not found".
+    // Once per address, so a page that really doesn't exist still ends on the 404 page.
+    if (navigating && reloadOnce(path)) await new Promise(() => {}) // the page is reloading
     throw createError({ statusCode: 404, statusMessage: `${key} is not available on this page` })
   }
+}
+
+/** Starts a full load of `path`, unless this tab just did that for it (then false). */
+function reloadOnce(path: string): boolean {
+  const flag = `stad-reload:${path}`
+  try {
+    const last = Number(sessionStorage.getItem(flag) || 0)
+    if (Date.now() - last < 30_000) return false
+    sessionStorage.setItem(flag, String(Date.now()))
+  } catch {
+    return false // no storage: no way to avoid a loop, so don't reload
+  }
+  window.location.assign(path)
+  return true
 }
 
 /**
