@@ -8,7 +8,7 @@ import { expect, test } from './fixtures'
 test.use({ reducedMotion: 'no-preference' })
 
 const json = { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'x-wp-totalpages': '1' }
-const UP = 'https://stadcms.tryl.es/wp-content/uploads'
+const UP = 'https://cms.stadaconatenants.ca/wp-content/uploads'
 const LQIP = readFileSync('test/e2e/media/clip-cover.lqip.txt', 'utf8').trim()
 const svg = (fill: string, w: number, h: number) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${fill}"/></svg>`)}`
 const MEDIA = [

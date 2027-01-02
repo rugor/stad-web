@@ -8,8 +8,8 @@
 #   ... --site-only | --cms-only         just one of the two
 #
 # Server address and paths come from ~/.config/stad-deploy.env (private; this repo is public):
-#   STAD_HOST, STAD_SITE_PATH, STAD_CMS_PATH, STAD_AUTH_FILE, STAD_SITE_URL, STAD_CMS_URL
-# The site is built as staging (password-protected, noindex), like deploy.yml with SITE_ENV=staging.
+#   STAD_HOST, STAD_SITE_PATH, STAD_CMS_PATH, STAD_SITE_URL, STAD_CMS_URL
+# The site is built as production (public, indexed), like deploy.yml.
 set -euo pipefail
 
 GO=0; DO_SITE=1; DO_CMS=1
@@ -26,7 +26,7 @@ ENV_FILE="$HOME/.config/stad-deploy.env"
 [ -f "$ENV_FILE" ] || { echo "Missing $ENV_FILE (see the top of this script)." >&2; exit 1; }
 # shellcheck source=/dev/null
 . "$ENV_FILE"
-: "${STAD_HOST:?}" "${STAD_SITE_PATH:?}" "${STAD_CMS_PATH:?}" "${STAD_AUTH_FILE:?}" "${STAD_SITE_URL:?}" "${STAD_CMS_URL:?}"
+: "${STAD_HOST:?}" "${STAD_SITE_PATH:?}" "${STAD_CMS_PATH:?}" "${STAD_SITE_URL:?}" "${STAD_CMS_URL:?}"
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WT="$REPO/../stad-web-deploy"           # the build folder (a git worktree of origin/main)
@@ -61,14 +61,11 @@ build() {
   find cms -name '*.php' -print0 | xargs -0 -n1 php -l | { grep -v '^No syntax errors' || true; }
   npm ci --silent >/dev/null 2>&1
   npm run --silent test >/dev/null || { echo "Unit tests failed." >&2; exit 1; }
-  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=true npm run --silent generate >/tmp/stad-deploy-generate.log 2>&1 \
+  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=false npm run --silent generate >/tmp/stad-deploy-generate.log 2>&1 \
     || { tail -20 /tmp/stad-deploy-generate.log; echo "Build failed." >&2; exit 1; }
-  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=true npm run --silent verify | tail -1
-  # Staging protection, as in deploy.yml.
-  sed "s#__AUTH_FILE__#$STAD_AUTH_FILE#" deploy/htaccess-staging | cat - .output/public/.htaccess > .output/htaccess.tmp
-  mv .output/htaccess.tmp .output/public/.htaccess
-  grep -q 'Require valid-user' .output/public/.htaccess || { echo "Password protection missing." >&2; exit 1; }
-  grep -qE '^Disallow: /\s*$' .output/public/robots.txt || { echo "robots.txt doesn't block search engines." >&2; exit 1; }
+  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=false npm run --silent verify | tail -1
+  # Public, as in deploy.yml: robots.txt must not block the site.
+  if grep -qE '^Disallow: /\s*$' .output/public/robots.txt; then echo "robots.txt blocks search engines." >&2; exit 1; fi
   printf '%s %s\n' "$sha" "$(date +%s)" > "$MARK"
 }
 
@@ -113,7 +110,7 @@ go() {
     here="$(md5 -q .output/public/index.html)"
     there="$(ssh "$STAD_HOST" "md5sum < $STAD_SITE_PATH/index.html" | cut -d' ' -f1)"
     [ "$here" = "$there" ] && echo "   index.html on the server matches the build" || { echo "index.html differs from the build!" >&2; exit 1; }
-    echo "   $STAD_SITE_URL/ answers $(code "$STAD_SITE_URL/") (expect 401: password-protected)"
+    echo "   $STAD_SITE_URL/ answers $(code "$STAD_SITE_URL/") (expect 200: public)"
   fi
   git -C "$REPO" worktree remove --force "$WT" && git -C "$REPO" worktree prune
   echo "Done."

@@ -1,5 +1,5 @@
-# stadcms.tryl.es is the content system behind https://stad.tryl.es — not a public site.
-# Images in /wp-content/uploads/ may be crawled (they appear on stad.tryl.es pages).
+# cms.stadaconatenants.ca is the content system behind https://stadaconatenants.ca — not a public site.
+# Images in /wp-content/uploads/ may be crawled (they appear on stadaconatenants.ca pages).
 User-agent: *
 Allow: /wp-content/uploads/
 Disallow: /

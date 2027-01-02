@@ -2,9 +2,9 @@ import tailwindcss from '@tailwindcss/vite'
 import { discoverSite } from './build/routes'
 import { SITE_URL as siteUrl } from './shared/utils/normalize'
 
-// Where content comes from at build time: the headless WordPress at stadcms.tryl.es.
+// Where content comes from at build time: the headless WordPress at cms.stadaconatenants.ca.
 // Override with NUXT_PUBLIC_CMS_URL (e.g. a local copy).
-const cmsUrl = (process.env.NUXT_PUBLIC_CMS_URL || 'https://stadcms.tryl.es').replace(/\/$/, '')
+const cmsUrl = (process.env.NUXT_PUBLIC_CMS_URL || 'https://cms.stadaconatenants.ca').replace(/\/$/, '')
 const SITE_NAME = 'Stadacona Tenants Collective'
 
 export default defineNuxtConfig({

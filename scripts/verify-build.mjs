@@ -1,16 +1,16 @@
 // Post-build gate. Run after `nuxt generate`; exits non-zero (blocking deploy) when the
 // static output is incomplete or has SEO problems. 
 //
-//   node scripts/verify-build.mjs [--cms https://stadcms.tryl.es] [--out .output/public]
+//   node scripts/verify-build.mjs [--cms https://cms.stadaconatenants.ca] [--out .output/public]
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const args = process.argv.slice(2)
 const arg = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d)
-const CMS = (arg('--cms', process.env.NUXT_PUBLIC_CMS_URL || 'https://stadcms.tryl.es')).replace(/\/$/, '')
+const CMS = (arg('--cms', process.env.NUXT_PUBLIC_CMS_URL || 'https://cms.stadaconatenants.ca')).replace(/\/$/, '')
 const OUT = arg('--out', '.output/public')
-const SITE = 'https://stad.tryl.es'
+const SITE = 'https://stadaconatenants.ca'
 
 const errors = []
 const warnings = []
@@ -121,7 +121,7 @@ for (const file of htmlFiles(OUT)) {
   if (dec(canonical) !== dec(`${SITE}${route}`)) fail(`${route}: canonical is "${canonical}", expected ${SITE}${route}`)
   if (body.length < 20) fail(`${route}: body has only ${body.length} chars of text`)
   // No CMS host in <head>/JSON-LD except media
-  const cmsLeak = head.match(/https?:\/\/stadcms\.tryl\.es(?!\/wp-content\/uploads\/)[^"'\s<]*/g)
+  const cmsLeak = head.match(/https?:\/\/cms\.stadaconatenants\.ca(?!\/wp-content\/uploads\/)[^"'\s<]*/g)
   if (cmsLeak) fail(`${route}: CMS host in <head>: ${cmsLeak[0]}`)
   if (/localhost|\.local\//.test(head)) fail(`${route}: dev host in <head>`)
   const robotsMeta = pick(head, /<meta name="robots" content="([^"]*)"/i)
@@ -135,7 +135,7 @@ for (const file of htmlFiles(OUT)) {
   }
   // A CMS upload, or the site's default share image.
   const ogImg = pick(head, /<meta property="og:image" content="([^"]*)"/i)
-  if (ogImg && !ogImg.startsWith('https://stadcms.tryl.es/wp-content/uploads/') && ogImg !== `${SITE}/og-default.jpg`) warn(`${route}: og:image not from the CMS uploads: ${ogImg}`)
+  if (ogImg && !ogImg.startsWith('https://cms.stadaconatenants.ca/wp-content/uploads/') && ogImg !== `${SITE}/og-default.jpg`) warn(`${route}: og:image not from the CMS uploads: ${ogImg}`)
 }
 if (pages < expected.length) fail(`only ${pages} pages built, CMS has ${expected.length} routes`)
 

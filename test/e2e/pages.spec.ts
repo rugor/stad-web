@@ -44,7 +44,7 @@ test.describe('404', () => {
 test('static HTML has every post (no JavaScript needed)', async ({ request }) => {
   const html = await (await request.get('/posts/')).text()
   expect(html).toContain('<h1')
-  expect(html).not.toContain('stadcms.tryl.es/posts/')
+  expect(html).not.toContain('cms.stadaconatenants.ca/posts/')
 })
 
 test('posts: category filters show posts in any chosen category; All clears', async ({ page }) => {

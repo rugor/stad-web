@@ -6,7 +6,7 @@
 defined('ABSPATH') || exit;
 
 // The public static site. Previews open here and CMS front-end URLs redirect here.
-defined('STAD_FRONTEND_URL') || define('STAD_FRONTEND_URL', 'https://stad.tryl.es');
+defined('STAD_FRONTEND_URL') || define('STAD_FRONTEND_URL', 'https://stadaconatenants.ca');
 
 // Where WordPress's Preview button opens /preview/. While the site is only built on a Mac, set
 // it to http://localhost:3000 in wp-config (wp config set STAD_PREVIEW_URL …).
@@ -25,7 +25,7 @@ const STAD_HL_PREVIEW_TYPES = ['post', 'page'];
 
 /** Browser origins allowed to call this CMS (preview; local dev). */
 function stad_hl_allowed_origins(): array {
-	return ['https://stad.tryl.es', 'http://localhost:3000'];
+	return ['https://stadaconatenants.ca', 'http://localhost:3000'];
 }
 
 // Log folder outside the web root (~/logs is managed by DreamHost and read-only).

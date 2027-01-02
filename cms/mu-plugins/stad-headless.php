@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Stadacona Headless
- * Description: Turns stadcms.tryl.es into the headless CMS for the static Stadacona Tenants Collective site: content fields, REST fields, rebuild-on-publish, signed previews, blur-up image placeholders, indexing and hardening.
+ * Description: Turns cms.stadaconatenants.ca into the headless CMS for the static Stadacona Tenants Collective site: content fields, REST fields, rebuild-on-publish, signed previews, blur-up image placeholders, indexing and hardening.
  * Author: Russell Gordon
  * Version: 1.0.0
  *

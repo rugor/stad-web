@@ -33,7 +33,7 @@ jobs:
       - name: Static build
         run: npm run generate
         # Build exactly like production (CI never deploys). Don't set NUXT_PUBLIC_NOINDEX
-        # here: it empties the sitemap by design. Content comes from stadcms.tryl.es.
+        # here: it empties the sitemap by design. Content comes from cms.stadaconatenants.ca.
       - name: Verify build
         run: npm run verify
       - name: Install browser for end-to-end tests

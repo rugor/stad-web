@@ -3,7 +3,7 @@ import type { WpMedia } from '../../shared/types/wp'
 import { addContentVideos } from '../../shared/utils/normalize'
 import { galleryIds, photos } from '../../shared/cms/load'
 
-const CMS = 'https://stadcms.tryl.es'
+const CMS = 'https://cms.stadaconatenants.ca'
 const VIDEO: WpMedia = {
   id: 20, source_url: `${CMS}/wp-content/uploads/clip.mp4`, mime_type: 'video/mp4', alt_text: 'The rally',
   caption: { rendered: '<p>Rally, December 2026.</p>\n' }, media_details: { width: 1920, height: 1080, length: 12 }, poster: { id: 21 },

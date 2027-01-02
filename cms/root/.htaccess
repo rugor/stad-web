@@ -1,4 +1,4 @@
-# stadcms.tryl.es — managed in rugor/stad-web (cms/root/.htaccess); deployed by deploy-cms.yml.
+# cms.stadaconatenants.ca — managed in rugor/stad-web (cms/root/.htaccess); deployed by deploy-cms.yml.
 # Edits on the server are overwritten. CORS is handled in PHP by the stad-headless plugin
 # (no blanket Access-Control-Allow-Origin).
 

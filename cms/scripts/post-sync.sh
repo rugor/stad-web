@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Sets up stadcms.tryl.es's own settings. Safe to run repeatedly: on first setup, and again after
+# Sets up cms.stadaconatenants.ca's own settings. Safe to run repeatedly: on first setup, and again after
 # any database import (an import overwrites these settings).
 #
 #   bash ~/stad-scripts/post-sync.sh   (deployed there by deploy-cms.yml, outside the web root)
 #
 # No two-factor plugin (owner's choice).
 set -euo pipefail
-CMS="$HOME/stadcms.tryl.es"
+CMS="$HOME/cms.stadaconatenants.ca"
 WP="wp --path=$CMS"
 
 echo "== site name, address and visibility"

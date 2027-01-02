@@ -39,7 +39,7 @@ add_action('acf/include_fields', function () {
 				'placeholder' => 'Sign petition',
 				'instructions' => 'The white button under the name. Empty: "Sign petition", linking to the Support page.'],
 			['key' => 'field_stad_cta_url', 'name' => 'cta_url', 'label' => 'Button link', 'type' => 'url',
-				'instructions' => 'A page on the site (e.g. https://stad.tryl.es/support/) or another website.'],
+				'instructions' => 'A page on the site (e.g. https://stadaconatenants.ca/support/) or another website.'],
 			['key' => 'field_stad_cta_new_tab', 'name' => 'cta_new_tab', 'label' => 'Open in a new tab', 'type' => 'true_false',
 				'ui' => 1, 'default_value' => 0,
 				'instructions' => 'On: the link opens in a new tab. Off: it opens in the same tab.'],

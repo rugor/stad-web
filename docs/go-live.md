@@ -1,35 +1,33 @@
-# Going live (real domain) — SEO checklist
+# Going live on stadaconatenants.ca
 
-The site is on stad.tryl.es now: password-protected, `noindex`, `robots.txt` says `Disallow: /`.
-Everything Yoast produces already flows into the static pages (`useSeo`, `yoastSeo()` in
-`shared/utils/normalize.ts`): title, description, canonical, robots, Open Graph/Twitter and the
-JSON-LD graph, all pointed at the site's address (never the CMS). `npm run verify` checks every page.
+The site is built for **https://stadaconatenants.ca**, public and indexed, with content from
+**https://cms.stadaconatenants.ca**. Everything Yoast produces flows into the static pages
+(`useSeo`, `yoastSeo()` in `shared/utils/normalize.ts`). `npm run verify` checks every page.
 
-## In WordPress, before launch (editors)
-- **Every post and page:** Yoast box → write a **meta description** (otherwise the first lines of the
-  text are used). Home's text is still Lorem ipsum: replace it or write Home's description.
-- **Social image:** a post's featured image is its share image; Yoast → Social tab overrides it.
-  Pages without one use `public/og-default.jpg` (window + logo, 1200×630).
+## Switching (once)
+1. DNS (Cloudflare, DNS only): `@`, `www`, `cms` → the DreamHost server; `mysql` → DreamHost's
+   MySQL host. DreamHost: both sites added, Let's Encrypt on.
+2. CMS copied from stadcms.tryl.es to `~/cms.stadaconatenants.ca` (own database), then
+   `wp search-replace` of both tryl.es hosts (dry run first), then `bash ~/stad-scripts/post-sync.sh`.
+   In the new wp-config: `STAD_FRONTEND_URL` / `STAD_PREVIEW_URL` removed or set to the domain,
+   a new `STAD_PREVIEW_SECRET`.
+3. GitHub → Settings → Secrets and variables → Actions → Repository secrets:
+   `DEPLOY_PATH` = `/home/rjg001/stadaconatenants.ca`, `CMS_PATH` = `/home/rjg001/cms.stadaconatenants.ca`.
+   `deploy.yml` refuses any other path.
+4. Merge to main: Deploy CMS code + Deploy site run. The smoke test checks 200, no
+   `X-Robots-Tag`, robots.txt not blocking.
+5. Check: `npm run check:cms`; http → https and www → bare; canonical on the domain; a publish
+   rebuilds; a preview opens; newsletter sign-up + unsubscribe.
+
+## In WordPress (editors)
+- **Every post and page:** Yoast box → a **meta description** (otherwise the first lines of the
+  text are used). Home's text is still Lorem ipsum.
+- **Social image:** a post's featured image; Yoast → Social tab overrides it. Pages without one
+  use `public/og-default.jpg`.
 - **Yoast → Settings → Site representation → Organization logo:** a square logo (≥ 112 px).
-- **Settings → Reading → "Discourage search engines" stays ON.** It hides the CMS only; the site's
-  own indexing is set by the build (below).
-
-## Switching the domain (one PR + settings)
-1. DreamHost: add the domain (user rjg001, Let's Encrypt); DNS as for stad.tryl.es.
-2. `shared/utils/normalize.ts` → `SITE_URL` = `https://<domain>` (the only place; nuxt.config and
-   the sitemap read it). `scripts/verify-build.mjs` → `SITE`. `public/.htaccess` comment.
-3. CMS `wp-config.php` → `STAD_FRONTEND_URL` = `https://<domain>` (front-end redirects, CORS,
-   preview links). Redeploy CMS (Actions → Deploy CMS → Run workflow).
-4. GitHub → Settings → Secrets and variables → Actions:
-   - variable `SITE_ENV` = `production` (turns off basic auth and `noindex`; `robots.txt` allows all);
-   - secret `DEPLOY_PATH` = `/home/rjg001/<domain>`.
-   `deploy.yml` refuses mismatched pairs; add the production case and smoke test in that PR.
-5. Run Deploy site, then check: `curl -sI https://<domain>/` → 200, no `X-Robots-Tag`;
-   `/robots.txt` has the sitemap and no `Disallow: /`; view-source shows canonical on the domain.
-6. Keep stad.tryl.es password-protected (or 301 it to the domain).
+- **Settings → Reading → "Discourage search engines" stays ON.** It hides the CMS only.
 
 ## After launch
-- Google Search Console: add the domain property (DNS TXT in Cloudflare), submit `/sitemap.xml`.
-- Test a post at https://search.google.com/test/rich-results and a share preview at
-  https://www.opengraph.xyz/.
+- Google Search Console: domain property (DNS TXT in Cloudflare), submit `/sitemap.xml`.
+- Check the first UpdraftPlus backup reaches Google Drive.
 - GA4 only if wanted (`nuxt-gtag`, ID starts with `G-`).

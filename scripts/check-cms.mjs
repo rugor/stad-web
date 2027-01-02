@@ -1,9 +1,9 @@
-// Checks for stadcms.tryl.es. Read-only. Run: npm run check:cms
+// Checks for cms.stadaconatenants.ca. Read-only. Run: npm run check:cms
 // Content model (pages, fields), noindex scope, front-end redirect, CORS, hardening, preview
 // signatures, blur-up placeholders.
 // Optional: PREVIEW_URL=<a fresh Preview link from WordPress> to check a valid signature.
-const CMS = process.env.CMS_URL ?? 'https://stadcms.tryl.es'
-const FRONTEND = process.env.FRONTEND_URL ?? 'https://stad.tryl.es'
+const CMS = process.env.CMS_URL ?? 'https://cms.stadaconatenants.ca'
+const FRONTEND = process.env.FRONTEND_URL ?? 'https://stadaconatenants.ca'
 
 const results = []
 const pass = (name, detail = '') => results.push({ ok: true, name, detail })

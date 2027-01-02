@@ -1,6 +1,6 @@
 # Builds the static site from the CMS and deploys it.
-#   SITE_ENV=staging (default)  → DEPLOY_PATH = ~/stad.tryl.es, password-protected, noindex
-#   SITE_ENV=production         → DEPLOY_PATH = ~/<real domain> (later; set both together)
+#   Production only: DEPLOY_PATH = ~/stadaconatenants.ca, public and indexed (stad.tryl.es, the
+#   password-protected development copy, is no longer deployed; owner, 2027-01-01).
 # Runs on push to main, on CMS publish (incl. the admin bar's "Rebuild site") and on Run
 # workflow; no scheduled rebuild (owner, 2026-11-19).
 # Rollback: Actions → Deploy site → Run workflow on an earlier commit (content always comes
@@ -31,9 +31,9 @@ permissions:
   issues: write
 
 env:
-  SITE_ENV: ${{ vars.SITE_ENV || 'staging' }}
-  NUXT_PUBLIC_CMS_URL: https://stadcms.tryl.es
-  NUXT_PUBLIC_NOINDEX: ${{ (vars.SITE_ENV || 'staging') == 'staging' && 'true' || 'false' }}
+  SITE_ENV: production
+  NUXT_PUBLIC_CMS_URL: https://cms.stadaconatenants.ca
+  NUXT_PUBLIC_NOINDEX: 'false'
 
 jobs:
   deploy:
@@ -58,8 +58,8 @@ jobs:
         run: |
           set -eu
           case "$SITE_ENV:$DEPLOY_PATH" in
-            staging:*/stad.tryl.es) ;;
-            *) echo "::error::Only staging (~/stad.tryl.es) is set up; SITE_ENV=$SITE_ENV DEPLOY_PATH=$DEPLOY_PATH."; exit 1 ;;
+            production:*/stadaconatenants.ca) ;;
+            *) echo "::error::DEPLOY_PATH must be ~/stadaconatenants.ca (set it in the repo secrets); SITE_ENV=$SITE_ENV DEPLOY_PATH=$DEPLOY_PATH."; exit 1 ;;
           esac
 
       - run: npm ci
@@ -72,17 +72,6 @@ jobs:
 
       - name: Verify build (every page, SEO tags, no CMS leaks)
         run: npm run verify
-
-      - name: Staging protection (.htaccess)
-        if: env.SITE_ENV == 'staging'
-        env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-        run: |
-          set -eu
-          AUTH_FILE="$(dirname "$DEPLOY_PATH")/stad-auth/stad.htpasswd"
-          sed "s#__AUTH_FILE__#$AUTH_FILE#" deploy/htaccess-staging | cat - .output/public/.htaccess > /tmp/htaccess
-          mv /tmp/htaccess .output/public/.htaccess
-          grep -q "Require valid-user" .output/public/.htaccess
 
       - name: Set up SSH
         env:
@@ -126,10 +115,11 @@ jobs:
           # The files on the server are the ones just built.
           test "$($SSH "md5sum < $DEPLOY_PATH/index.html" | cut -d' ' -f1)" = "$(md5sum < .output/public/index.html | cut -d' ' -f1)"
           test "$($SSH "ls -d $DEPLOY_PATH/posts/*/ | wc -l")" -eq "$(ls -d .output/public/posts/*/ | wc -l)"
-          if [ "$SITE_ENV" = staging ]; then
-            test "$(curl -s -o /dev/null -w '%{http_code}' https://stad.tryl.es/)" = 401
-            echo "Staging is up and password-protected."
-          fi
+          # Public: 200 with no password, nothing telling search engines to stay away.
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://stadaconatenants.ca/)" = 200
+          if curl -sI https://stadaconatenants.ca/ | grep -qi '^x-robots-tag'; then echo "::error::X-Robots-Tag header on the site"; exit 1; fi
+          if grep -qE '^Disallow: /\s*$' .output/public/robots.txt; then echo "::error::robots.txt blocks the whole site"; exit 1; fi
+          echo "The site is up and public."
 
       - name: Report failure as an issue
         if: failure()

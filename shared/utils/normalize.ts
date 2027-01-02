@@ -3,15 +3,18 @@
 
 import type { Img, Seo, Video, WpMedia, YoastHead } from '../types/wp'
 
-/** The public site's address: canonical URLs, sitemap, JSON-LD. Change it here (only) at go-live (docs/go-live.md). */
-export const SITE_URL = 'https://stad.tryl.es'
+/** The public site's address: canonical URLs, sitemap, JSON-LD. Change it here (only). */
+export const SITE_URL = 'https://stadaconatenants.ca'
 
-const SITE_HOSTS = ['stad.tryl.es', 'stadcms.tryl.es']
+// Links to any of these are links into the site (or its media). The first is the site itself;
+// the tryl.es pair is where it was developed, so older links in content still map.
+const SITE_HOSTS = ['stadaconatenants.ca', 'www.stadaconatenants.ca', 'cms.stadaconatenants.ca', 'stad.tryl.es', 'stadcms.tryl.es']
 
 /**
  * Point CMS links at the public site, leaving media URLs alone.
- * - https://stadcms.tryl.es/posts/x/            → https://stad.tryl.es/posts/x/
+ * - https://cms.stadaconatenants.ca/posts/x/     → https://stadaconatenants.ca/posts/x/
  * - https://<cms>/wp-content/uploads/…           stays (media is served by the CMS)
+ * - media on any other of our hosts              → the CMS
  * - http:// links and www. are upgraded/normalized
  */
 export function mapHost(input: string, cmsUrl: string): string {
@@ -21,7 +24,7 @@ export function mapHost(input: string, cmsUrl: string): string {
   return input.replace(re, (_match, host: string, path = '') => {
     if (path.startsWith('/wp-content/') || path.startsWith('/wp-admin') || path.startsWith('/wp-json')) {
       // Media lives on the CMS.
-      const mediaHost = host === SITE_HOSTS[0] ? new URL(cmsUrl).host : host
+      const mediaHost = new URL(cmsUrl).host
       return `${mediaHost.endsWith('.local') ? 'http' : 'https'}://${mediaHost}${path}`
     }
     return `${SITE_URL}${path}`

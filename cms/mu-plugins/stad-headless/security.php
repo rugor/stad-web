@@ -1,6 +1,6 @@
 <?php
 /**
- * Indexing, front-end redirect, CORS and hardening for stadcms.tryl.es.
+ * Indexing, front-end redirect, CORS and hardening for cms.stadaconatenants.ca.
  */
 defined('ABSPATH') || exit;
 

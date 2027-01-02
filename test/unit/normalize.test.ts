@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest'
 import { addContentPlaceholders, decodeEntities, describe as describeText, mapHost, mapYoast, placeholderOf, toImg, yoastSchema, yoastSeo } from '../../shared/utils/normalize'
 import { siteLink } from '../../shared/cms/load'
 
-const CMS = 'https://stadcms.tryl.es'
+const CMS = 'https://cms.stadaconatenants.ca'
 
 describe('mapHost', () => {
   it('points page links at the public site and keeps media on the CMS', () => {
-    expect(mapHost('<a href="https://stadcms.tryl.es/posts/x/">', CMS)).toBe('<a href="https://stad.tryl.es/posts/x/">')
-    expect(mapHost('https://stadcms.tryl.es/wp-content/uploads/a.jpg', CMS)).toBe('https://stadcms.tryl.es/wp-content/uploads/a.jpg')
-    expect(mapHost('https://stad.tryl.es/wp-content/uploads/a.jpg', CMS)).toBe('https://stadcms.tryl.es/wp-content/uploads/a.jpg')
+    expect(mapHost('<a href="https://cms.stadaconatenants.ca/posts/x/">', CMS)).toBe('<a href="https://stadaconatenants.ca/posts/x/">')
+    expect(mapHost('https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg', CMS)).toBe('https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg')
+    expect(mapHost('https://stadaconatenants.ca/wp-content/uploads/a.jpg', CMS)).toBe('https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg')
   })
 })
 
 describe('siteLink', () => {
   it('turns links to the site (or the CMS) into paths with a trailing slash', () => {
-    expect(siteLink('https://stad.tryl.es/support', CMS)).toEqual({ to: '/support/', external: false })
-    expect(siteLink('https://stadcms.tryl.es/posts/a/#x', CMS)).toEqual({ to: '/posts/a/#x', external: false })
+    expect(siteLink('https://stadaconatenants.ca/support', CMS)).toEqual({ to: '/support/', external: false })
+    expect(siteLink('https://cms.stadaconatenants.ca/posts/a/#x', CMS)).toEqual({ to: '/posts/a/#x', external: false })
     expect(siteLink('/posts/', CMS)).toEqual({ to: '/posts/', external: false })
   })
   it('keeps other sites as full URLs', () => {
@@ -37,16 +37,16 @@ describe('text helpers', () => {
 describe('toImg / placeholderOf', () => {
   const media = {
     id: 5,
-    source_url: 'https://stadcms.tryl.es/wp-content/uploads/a.jpg',
+    source_url: 'https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg',
     mime_type: 'image/jpeg',
     alt_text: '',
     lqip: 'data:image/webp;base64,AAAA',
-    media_details: { width: 2000, height: 1000, sizes: { medium_large: { width: 768, height: 384, source_url: 'https://stadcms.tryl.es/wp-content/uploads/a-768x384.jpg' } } },
+    media_details: { width: 2000, height: 1000, sizes: { medium_large: { width: 768, height: 384, source_url: 'https://cms.stadaconatenants.ca/wp-content/uploads/a-768x384.jpg' } } },
   }
   it('builds src, srcset, size, alt fallback and placeholder', () => {
     expect(toImg(media, CMS, 'Title')).toEqual({
       src: media.source_url,
-      srcset: 'https://stadcms.tryl.es/wp-content/uploads/a-768x384.jpg 768w, https://stadcms.tryl.es/wp-content/uploads/a.jpg 2000w',
+      srcset: 'https://cms.stadaconatenants.ca/wp-content/uploads/a-768x384.jpg 768w, https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg 2000w',
       width: 2000,
       height: 1000,
       alt: 'Title',
@@ -74,12 +74,12 @@ describe('yoastSeo', () => {
   const yoast = {
     title: 'Our letter | Stadacona Tenants Collective',
     og_description: 'Automatic snippet',
-    og_url: 'https://stadcms.tryl.es/posts/our-letter/',
+    og_url: 'https://cms.stadaconatenants.ca/posts/our-letter/',
     schema: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'WebPage', '@id': 'https://stadcms.tryl.es/posts/our-letter/', 'url': 'https://stadcms.tryl.es/posts/our-letter/', 'name': 'a </script> b' },
-      { '@type': 'WebSite', 'url': 'https://stadcms.tryl.es/', 'potentialAction': [{ '@type': 'SearchAction' }] },
-      { '@type': 'Article', 'author': { 'name': 'stad_cms', '@id': 'https://stadcms.tryl.es/#/schema/person/abc' } },
-      { '@type': 'Person', '@id': 'https://stadcms.tryl.es/#/schema/person/abc', 'name': 'stad_cms', 'url': 'https://stadcms.tryl.es/author/stad_cms/', 'image': { url: 'https://secure.gravatar.com/avatar/x' } },
+      { '@type': 'WebPage', '@id': 'https://cms.stadaconatenants.ca/posts/our-letter/', 'url': 'https://cms.stadaconatenants.ca/posts/our-letter/', 'name': 'a </script> b' },
+      { '@type': 'WebSite', 'url': 'https://cms.stadaconatenants.ca/', 'potentialAction': [{ '@type': 'SearchAction' }] },
+      { '@type': 'Article', 'author': { 'name': 'stad_cms', '@id': 'https://cms.stadaconatenants.ca/#/schema/person/abc' } },
+      { '@type': 'Person', '@id': 'https://cms.stadaconatenants.ca/#/schema/person/abc', 'name': 'stad_cms', 'url': 'https://cms.stadaconatenants.ca/author/stad_cms/', 'image': { url: 'https://secure.gravatar.com/avatar/x' } },
     ] },
   }
   it('takes the Yoast title; keeps the site description without a written one', () => {
@@ -91,8 +91,8 @@ describe('yoastSeo', () => {
     expect(yoastSeo(base, undefined, undefined, '/x/', CMS)).toEqual({ ...base, noindex: false })
   })
   it('points JSON-LD at the public page, names authors as the collective, drops user details', () => {
-    const json = yoastSchema(mapYoast(yoast, CMS)!, 'https://stad.tryl.es/posts/our-letter/')!
-    expect(json).toContain('"url":"https://stad.tryl.es/posts/our-letter/"')
+    const json = yoastSchema(mapYoast(yoast, CMS)!, 'https://stadaconatenants.ca/posts/our-letter/')!
+    expect(json).toContain('"url":"https://stadaconatenants.ca/posts/our-letter/"')
     expect(json).not.toMatch(/\/author\/|SearchAction|<\/script>|stad_cms|gravatar/)
     expect(JSON.parse(json)['@graph'][3].name).toBe('Stadacona Tenants Collective')
   })
@@ -122,7 +122,7 @@ describe('siteSettings', () => {
 describe('postDetail', () => {
   it('keeps the featured image caption (photo credit) and its alt text', async () => {
     const { postDetail } = await import('../../shared/cms/load')
-    const media = { id: 18, source_url: 'https://stadcms.tryl.es/wp-content/uploads/a.jpg', alt_text: 'Holly Lodge', mime_type: 'image/jpeg', caption: { rendered: '<p>Tenants of Holly Lodge. Photo: Ben Nelms/CBC</p>\n' }, media_details: { width: 1024, height: 576 } }
+    const media = { id: 18, source_url: 'https://cms.stadaconatenants.ca/wp-content/uploads/a.jpg', alt_text: 'Holly Lodge', mime_type: 'image/jpeg', caption: { rendered: '<p>Tenants of Holly Lodge. Photo: Ben Nelms/CBC</p>\n' }, media_details: { width: 1024, height: 576 } }
     const post = { id: 17, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: '', width: 0, height: 0, alt: '' } }
     const d = postDetail(post, CMS, { media: new Map([[18, media]]), categories: new Map() })
     expect(d.imageCaptionHtml).toBe('Tenants of Holly Lodge. Photo: Ben Nelms/CBC')
@@ -133,9 +133,9 @@ describe('postDetail', () => {
 describe('postDetail featured image fallback', () => {
   it('uses the post\'s featured_image field when the media item is hidden from REST', async () => {
     const { postDetail } = await import('../../shared/cms/load')
-    const post = { id: 16, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', width: 1024, height: 576, alt: 'Holly Lodge' } }
+    const post = { id: 16, slug: 'x', date: '2026-12-23T10:00:00', modified: '', title: { rendered: 'X' }, content: { rendered: '<p>Body text here.</p>' }, featured_image: { id: 18, url: 'https://cms.stadaconatenants.ca/wp-content/uploads/h.jpg', width: 1024, height: 576, alt: 'Holly Lodge' } }
     const d = postDetail(post, CMS, { media: new Map(), categories: new Map() })
-    expect(d.image).toEqual({ src: 'https://stadcms.tryl.es/wp-content/uploads/h.jpg', srcset: '', width: 1024, height: 576, alt: 'Holly Lodge' })
+    expect(d.image).toEqual({ src: 'https://cms.stadaconatenants.ca/wp-content/uploads/h.jpg', srcset: '', width: 1024, height: 576, alt: 'Holly Lodge' })
   })
 })
 

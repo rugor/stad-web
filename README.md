@@ -1,8 +1,8 @@
 # stad-web
 
 Website of the Stadacona Tenants Collective: a static Nuxt 4 site (Tailwind, shadcn-vue) built
-from a headless WordPress at **stadcms.tryl.es** (Secure Custom Fields, Yoast SEO). Dev hosting:
-**stad.tryl.es**.
+from a headless WordPress at **cms.stadaconatenants.ca** (Secure Custom Fields, Yoast SEO). Dev hosting:
+**stadaconatenants.ca**.
 
 - `app/` the site: pages Home, Posts, Support, any other WordPress page at `/<slug>/`, `/preview/`.
   UI components from shadcn-vue in `app/components/ui` (`npx shadcn-vue@2.9.0 add <name>`;
@@ -15,7 +15,7 @@ from a headless WordPress at **stadcms.tryl.es** (Secure Custom Fields, Yoast SE
 ```sh
 nvm use            # Node 22
 npm install
-npm run dev        # http://localhost:3000, content from stadcms.tryl.es
+npm run dev        # http://localhost:3000, content from cms.stadaconatenants.ca
 npm run generate && npm run verify && npm run test:e2e
 npm run check:cms  # checks the CMS (read-only)
 ```

@@ -1,4 +1,4 @@
-# stad.tryl.es — static site (Nuxt generate). Managed in rugor/stad-web (public/.htaccess).
+# stadaconatenants.ca — static site (Nuxt generate). Managed in rugor/stad-web (public/.htaccess).
 
 ErrorDocument 404 /404.html
 DirectoryIndex index.html
@@ -33,6 +33,6 @@ RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
 # WordPress lives on the CMS.
-RewriteRule ^wp-content/uploads/(.*)$ https://stadcms.tryl.es/wp-content/uploads/$1 [R=301,L]
-RewriteRule ^(wp-admin(?:/.*)?|wp-login\.php)$ https://stadcms.tryl.es/$1 [R=301,L]
+RewriteRule ^wp-content/uploads/(.*)$ https://cms.stadaconatenants.ca/wp-content/uploads/$1 [R=301,L]
+RewriteRule ^(wp-admin(?:/.*)?|wp-login\.php)$ https://cms.stadaconatenants.ca/$1 [R=301,L]
 RewriteRule ^(xmlrpc\.php|wp-cron\.php|wp-includes/.*)$ - [G,L]

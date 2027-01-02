@@ -17,7 +17,7 @@ const STAD_HL_DEBOUNCE = 60;
 
 /**
  * Rebuild on publish is on once STAD_GH_TOKEN is in wp-config.php (set when the site is first
- * deployed to stad.tryl.es). Until then publishing only saves; no errors, no Rebuild button.
+ * deployed to stadaconatenants.ca). Until then publishing only saves; no errors, no Rebuild button.
  */
 function stad_hl_rebuild_enabled(): bool {
 	return defined('STAD_GH_TOKEN') && STAD_GH_TOKEN;
@@ -97,19 +97,19 @@ add_action('admin_notices', function () {
 	if (isset($_GET['stad_rebuild'])) {
 		$ok = $_GET['stad_rebuild'] === 'ok';
 		printf('<div class="notice notice-%s is-dismissible"><p>%s</p></div>', $ok ? 'success' : 'error',
-			$ok ? 'Site rebuild started. Changes appear on stad.tryl.es in about 3 minutes.' : 'The site rebuild could not be started (see below).');
+			$ok ? 'Site rebuild started. Changes appear on stadaconatenants.ca in about 3 minutes.' : 'The site rebuild could not be started (see below).');
 	}
 	$err = get_option('stad_hl_dispatch_error');
 	if (is_array($err)) {
 		printf(
-			'<div class="notice notice-error"><p><strong>Site rebuild trigger failed</strong> %s (HTTP %d). Published changes will not appear on stad.tryl.es until this is fixed. If the GitHub token has expired, renew it (docs/secrets.md in stad-web).</p></div>',
+			'<div class="notice notice-error"><p><strong>Site rebuild trigger failed</strong> %s (HTTP %d). Published changes will not appear on stadaconatenants.ca until this is fixed. If the GitHub token has expired, renew it (docs/secrets.md in stad-web).</p></div>',
 			esc_html(human_time_diff($err['time']) . ' ago'),
 			(int) $err['code']
 		);
 	}
 	$expires = get_option('stad_hl_token_expires');
 	if ($expires && strtotime($expires) && strtotime($expires) - time() < 14 * DAY_IN_SECONDS) {
-		printf('<div class="notice notice-warning"><p>The GitHub token that rebuilds stad.tryl.es expires on <strong>%s</strong>. Renew it before then (docs/secrets.md in stad-web).</p></div>', esc_html(gmdate('F j, Y', strtotime($expires))));
+		printf('<div class="notice notice-warning"><p>The GitHub token that rebuilds stadaconatenants.ca expires on <strong>%s</strong>. Renew it before then (docs/secrets.md in stad-web).</p></div>', esc_html(gmdate('F j, Y', strtotime($expires))));
 	}
 });
 
@@ -121,7 +121,7 @@ add_action('admin_bar_menu', function ($bar) {
 		'id' => 'stad-rebuild',
 		'title' => 'Rebuild site',
 		'href' => wp_nonce_url(admin_url('admin-post.php?action=stad_hl_rebuild'), 'stad_hl_rebuild'),
-		'meta' => ['title' => 'Publish the current content to stad.tryl.es now'],
+		'meta' => ['title' => 'Publish the current content to stadaconatenants.ca now'],
 	]);
 }, 100);
 
