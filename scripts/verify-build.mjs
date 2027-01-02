@@ -113,9 +113,9 @@ for (const file of htmlFiles(OUT)) {
   if (!desc) fail(`${route}: no meta description`)
   if (/lorem ipsum/i.test(desc)) warn(`${route}: placeholder (Lorem ipsum) meta description`)
   // Videos show their cover with blur-up like every photo (video.php makes the cover on upload).
-  for (const [, wrap] of html.matchAll(/<span class="video-wrap"[^>]*data-video-src="([^"]+)"/g)) {
-    const after = html.slice(html.indexOf(wrap))
-    if (!/^[^>]*>\s*<span class="lqip-wrap[\s"]/.test(after.slice(after.indexOf('data-video-src')))) warn(`${route}: video without a cover/blur-up (run wp stad video-posters): ${wrap}`)
+  // Each video tile's own markup (from its match), not the first place its URL appears.
+  for (const m of html.matchAll(/<span class="video-wrap"[^>]*data-video-src="([^"]+)"/g)) {
+    if (!/^[^>]*>\s*<span class="lqip-wrap[\s"]/.test(html.slice(m.index + m[0].length))) warn(`${route}: video without a cover/blur-up (run wp stad video-posters): ${m[1]}`)
   }
   if (!/<meta property="og:image" content="https:\/\//.test(head)) fail(`${route}: no og:image`)
   if (dec(canonical) !== dec(`${SITE}${route}`)) fail(`${route}: canonical is "${canonical}", expected ${SITE}${route}`)

@@ -52,20 +52,17 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
             <HomeHeroIntro :page="page" in-slider />
           </div>
           <!-- A photo at its own proportions, never cropped: as tall as the slide allows (or as wide),
-               on the slide's bottom edge, its caption underneath. -->
+               on the slide's bottom edge. Images only: no captions in the hero (owner). -->
           <figure
             v-for="(s, i) in page.slides"
             :key="s.img.src"
             class="slide photo"
-            :class="s.captionHtml.trim() && 'has-caption'"
             role="group"
             aria-roledescription="slide"
             :aria-label="`${i + 2} of ${count}`"
           >
             <!-- Sized from the photo's known proportions, so Flickity can place it before it loads. -->
             <BlurImg :img="s.img" sizes="(min-width: 768px) 84vw, 80vw" loading="lazy" class="photo-img" :style="{ '--ratio': ratio(s.img) }" />
-            <!-- eslint-disable-next-line vue/no-v-html -- the Media Library caption (photo credit), from the CMS -->
-            <figcaption v-if="s.captionHtml.trim()" class="caption mt-2 line-clamp-2 text-left text-sm text-ink" v-html="s.captionHtml" />
           </figure>
         </FlickityCarousel>
 
@@ -115,13 +112,10 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
 .home-slider :deep(.flickity-carousel:not(.flickity-enabled)) {
   padding-left: calc((100% - var(--cell-w)) / 2);
 }
-/* Photos: as wide as their proportions allow at the photo height (the slide, less two caption
-   lines if the photo has a caption), or narrower when that would be wider than a slide. */
+/* Photos: as wide as their proportions allow at the slide height, or narrower when that would be
+   wider than a slide. */
 .home-slider :deep(.slide.photo) {
   --photo-h: var(--slide-h);
-}
-.home-slider :deep(.slide.photo.has-caption) {
-  --photo-h: calc(var(--slide-h) - 3rem); /* gap + two lines */
 }
 .home-slider :deep(.slide.photo) {
   width: auto;
@@ -140,11 +134,6 @@ const ratio = (img: { width: number, height: number }) => (img.width && img.heig
   display: block;
   width: 100%;
   height: 100%;
-}
-/* The caption never widens the slide: it wraps at the photo's width. */
-.home-slider :deep(.caption) {
-  width: 0;
-  min-width: 100%;
 }
 .home-slider .arrow {
   top: calc(var(--slide-h) / 2);

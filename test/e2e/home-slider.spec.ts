@@ -60,23 +60,19 @@ test.describe('home slider', () => {
     await expect(edges.first()).toHaveCSS('background-image', /linear-gradient\(to right.*rgb\(189, 55, 16\)/)
   })
 
-  test('arrows and keys move it (the counter follows), wrapping around; photos show their caption', async ({ page }) => {
+  test('arrows and keys move it (the counter follows), wrapping around; photos only, no caption (even when the photo has one)', async ({ page }) => {
     const slider = await openHome(page)
     await page.getByRole('button', { name: 'Next slide' }).click()
     await at(page, 2)
-    await expect(slider.locator('.slide.is-selected figcaption')).toHaveText('The Stadacona in 2026. (Photo: STC)')
+    await expect(slider.locator('.slide.is-selected figcaption')).toHaveCount(0)
     await expect(slider.locator('.slide.is-selected img')).toHaveAttribute('alt', 'The front of the Stadacona')
     await settled(page)
-    // The whole photo shows, at its own proportions (1600 × 1000), with the caption under it, flush left.
+    // The whole photo shows, at its own proportions (1600 × 1000), on the slide's bottom edge.
     const img = (await slider.locator('.slide.is-selected img').boundingBox())!
     expect(Math.abs(img.width / img.height - 1.6)).toBeLessThan(0.02)
-    const cap = (await slider.locator('.slide.is-selected figcaption').boundingBox())!
-    expect(cap.y).toBeGreaterThanOrEqual(img.y + img.height)
-    expect(Math.abs(cap.x - img.x)).toBeLessThan(1)
-    await expect(slider.locator('.slide.is-selected figcaption')).toHaveCSS('text-align', 'left')
     // The photo content ends on the slide's bottom edge (equal space around the counter).
     const slide = (await slider.locator('.slide.is-selected').boundingBox())!
-    expect(Math.abs(cap.y + cap.height - (slide.y + slide.height))).toBeLessThan(2)
+    expect(Math.abs(img.y + img.height - (slide.y + slide.height))).toBeLessThan(2)
     // The arrows sit over the fades, level with the middle of the slide, in black.
     for (const name of ['Previous slide', 'Next slide']) {
       const b = (await page.getByRole('button', { name }).boundingBox())!
