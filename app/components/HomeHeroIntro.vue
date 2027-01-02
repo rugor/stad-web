@@ -8,16 +8,16 @@ defineProps<{ page: PageDetail, inSlider?: boolean }>()
 </script>
 
 <template>
-  <div class="grid items-center md:grid-cols-2 md:gap-12" :class="inSlider ? 'h-full content-end gap-4 md:content-center' : 'gap-8'">
+  <div class="grid items-center md:grid-cols-2 md:gap-12" :class="inSlider ? 'h-full grid-cols-[5rem_1fr] content-end gap-x-4 gap-y-4 max-[359px]:grid-cols-[4rem_1fr] md:content-center' : 'gap-8'">
     <!-- The collective's window illustration (WINDOW_IMG: public/window-heart.webp), with blur-up like every photo. -->
     <BlurImg
       :img="WINDOW_IMG"
       fetchpriority="high"
       class="mx-auto block h-auto w-full"
-      :class="inSlider ? 'max-w-32 md:max-w-sm' : 'max-w-xs md:max-w-md'"
+      :class="inSlider ? 'self-start md:max-w-sm' : 'max-w-xs md:max-w-md'"
     />
     <div :class="inSlider ? 'space-y-3 md:space-y-6' : 'space-y-6'">
-      <h1 class="leading-[1.05] uppercase md:text-6xl" :class="inSlider ? 'text-3xl max-[359px]:text-2xl' : 'text-4xl'">Stadacona Tenants Collective</h1>
+      <h1 class="leading-[1.05] uppercase md:text-6xl" :class="inSlider ? 'text-2xl max-[359px]:text-xl' : 'text-4xl'">Stadacona Tenants Collective</h1>
       <p v-if="page.tagline" class="max-w-prose font-medium md:text-xl" :class="inSlider ? 'text-base' : 'text-lg'">{{ page.tagline }}</p>
       <div class="flex flex-wrap gap-4 pt-2">
         <Button as-child variant="white" size="xl">

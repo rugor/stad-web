@@ -34,6 +34,7 @@ env:
   SITE_ENV: production
   NUXT_PUBLIC_CMS_URL: https://cms.stadaconatenants.ca
   NUXT_PUBLIC_NOINDEX: 'false'
+  NUXT_PUBLIC_GTAG_ID: G-LC8VZ80GFF # GA4 (public, not a secret)
 
 jobs:
   deploy:

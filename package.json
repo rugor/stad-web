@@ -36,6 +36,7 @@
     "@vueuse/nuxt": "^15.0.0",
     "eslint": "^10.14.0",
     "happy-dom": "^21.0.4",
+    "nuxt-gtag": "^5.1.0",
     "playwright": "^1.65.1",
     "shadcn-nuxt": "^2.9.0",
     "tailwindcss": "^4.3.5",

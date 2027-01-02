@@ -62,7 +62,7 @@ build() {
   find cms -name '*.php' -print0 | xargs -0 -n1 php -l | { grep -v '^No syntax errors' || true; }
   npm ci --silent >/dev/null 2>&1
   npm run --silent test >/dev/null || { echo "Unit tests failed." >&2; exit 1; }
-  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=false npm run --silent generate >/tmp/stad-deploy-generate.log 2>&1 \
+  NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=false NUXT_PUBLIC_GTAG_ID=G-LC8VZ80GFF npm run --silent generate >/tmp/stad-deploy-generate.log 2>&1 \
     || { tail -20 /tmp/stad-deploy-generate.log; echo "Build failed." >&2; exit 1; }
   NUXT_PUBLIC_CMS_URL="$STAD_CMS_URL" NUXT_PUBLIC_NOINDEX=false npm run --silent verify | tail -1
   # Public, as in deploy.yml: robots.txt must not block the site.

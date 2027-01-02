@@ -12,12 +12,19 @@ export default defineNuxtConfig({
   ssr: true,
   devtools: { enabled: true },
 
-  modules: ['@nuxt/eslint', '@vueuse/nuxt', '@nuxtjs/robots', '@nuxtjs/sitemap', 'shadcn-nuxt'],
+  modules: ['@nuxt/eslint', '@vueuse/nuxt', '@nuxtjs/robots', '@nuxtjs/sitemap', 'shadcn-nuxt', 'nuxt-gtag'],
 
   // shadcn-vue components live in app/components/ui (added with `npx shadcn-vue add …`).
   shadcn: {
     prefix: '',
     componentDir: './app/components/ui',
+  },
+
+  // Google Analytics 4: only in deploy builds (deploy.yml / deploy-local.sh set the ID), so local
+  // dev, CI and e2e never send hits. Page changes are counted by GA's "browser history events".
+  gtag: {
+    enabled: !!process.env.NUXT_PUBLIC_GTAG_ID,
+    id: process.env.NUXT_PUBLIC_GTAG_ID,
   },
 
   runtimeConfig: {
