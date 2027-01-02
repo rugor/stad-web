@@ -44,7 +44,7 @@ cms_rsync() { # $1 = --dry-run, or --checksum again for a real copy (macOS bash 
   local flag="$1"
   rsync -rlz --checksum --delete --itemize-changes "$flag" cms/mu-plugins/stad-headless/ "$CMS_R/wp-content/mu-plugins/stad-headless/"
   rsync -rlz --checksum --itemize-changes "$flag" cms/mu-plugins/stad-headless.php "$CMS_R/wp-content/mu-plugins/"
-  rsync -rlz --checksum --itemize-changes "$flag" cms/scripts/post-sync.sh "$STAD_HOST:stad-scripts/"
+  rsync -rlz --checksum --itemize-changes "$flag" cms/scripts/post-sync.sh "$STAD_HOST:$(dirname "$STAD_CMS_PATH")/stad-scripts/" # absolute: the Mac's openrsync copies a relative remote path onto the Mac
   rsync -rlz --checksum --delete --itemize-changes "$flag" cms/theme/ "$CMS_R/wp-content/themes/stad-headless/"
   rsync -rlz --checksum --itemize-changes "$flag" cms/root/.htaccess cms/root/robots.txt "$CMS_R/"
 }
