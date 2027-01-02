@@ -32,7 +32,7 @@ const moreActive = computed(() => settings.value.footer.some((item) => isNavActi
           <li v-for="item in settings.menu" :key="item.to">
             <NuxtLink
               :to="item.to"
-              class="font-display text-lg tracking-wide underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline"
+              class="font-display text-xl tracking-wide underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline"
               :aria-current="isNavActive(item.to, route.path) ? 'page' : undefined"
             >
               {{ item.label }}

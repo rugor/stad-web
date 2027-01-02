@@ -21,6 +21,7 @@ require_once $stad_hl_dir . 'rebuild.php';
 require_once $stad_hl_dir . 'preview.php';
 require_once $stad_hl_dir . 'lqip.php';
 require_once $stad_hl_dir . 'video.php';
+require_once $stad_hl_dir . 'media-parent.php';
 require_once $stad_hl_dir . 'admin.php';
 require_once $stad_hl_dir . 'subscribers.php';
 require_once $stad_hl_dir . 'subscribe.php';

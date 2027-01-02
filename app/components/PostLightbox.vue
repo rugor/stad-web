@@ -113,6 +113,10 @@ function collect() {
     const alt = img.getAttribute('alt')
     btn.setAttribute('aria-label', `${videoOf(img) ? 'Play video' : 'View image'} ${i + 1} of ${imgs.length} full screen${alt ? `: ${alt}` : ''}`)
     btn.addEventListener('click', () => open(i))
+    // A head start: the full-screen size starts loading as soon as the pointer is over the image.
+    btn.addEventListener('pointerenter', () => warm(i), { passive: true })
+    btn.addEventListener('pointerdown', () => warm(i), { passive: true })
+    btn.addEventListener('focus', () => warm(i))
     wrap.append(btn)
     return btn
   })
@@ -130,6 +134,29 @@ function ratioOf(img: HTMLImageElement): number {
   return w > 0 && h > 0 ? w / h : 1.5
 }
 
+/**
+ * The width the viewer shows a photo at: as wide as the screen, or as wide as the screen's height
+ * allows at its proportions. With this (instead of 100vw) the browser picks a smaller file for tall
+ * photos, and warm() below asks for exactly the file the viewer will show.
+ */
+function frameSizes(ratio: number): string {
+  return `min(100vw, ${Math.round(ratio * 100)}vh)`
+}
+
+// Photos already asked for (their src), so each is fetched once.
+const warmed = new Set<string>()
+/** Starts loading slide i's full-screen file in the background; the viewer then shows it from the cache. */
+function warm(i: number) {
+  const s = slides.value[(i + slides.value.length) % slides.value.length]
+  if (!s || warmed.has(s.src)) return
+  warmed.add(s.src)
+  const img = new Image()
+  img.decoding = 'async'
+  img.sizes = frameSizes(s.ratio)
+  if (s.srcset) img.srcset = s.srcset
+  img.src = s.src
+}
+
 function open(i: number) {
   const d = dialog.value
   if (!d) return
@@ -137,6 +164,7 @@ function open(i: number) {
   closing = null
   opened.value++
   index.value = i
+  warm(i)
   if (!d.open) d.showModal()
   void d.offsetHeight // start from transparent, so the fade-in runs
   shown.value = true
@@ -185,6 +213,13 @@ function up(e: PointerEvent) {
   if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1)
 }
 
+// While the viewer is open, the photos either side load in the background, so stepping is instant.
+watch([index, shown], () => {
+  if (!shown.value || !several.value) return
+  warm(index.value + 1)
+  warm(index.value - 1)
+})
+
 watch([() => props.target, () => props.contentKey], collect, { flush: 'post' })
 onMounted(collect)
 onBeforeUnmount(() => {
@@ -220,7 +255,7 @@ onBeforeUnmount(() => {
           >
             <img
               class="lqip"
-              sizes="100vw"
+              :sizes="frameSizes(current.ratio)"
               :srcset="current.srcset ?? undefined"
               :src="current.src"
               :alt="current.alt"
@@ -381,6 +416,15 @@ onBeforeUnmount(() => {
   box-shadow: 0 10px 30px rgb(17 17 17 / 0.15);
   will-change: opacity;
   max-width: none;
+}
+
+/* The fade between photos (--fade-viewer, quicker than a page change). main.css's blur-up rule (.lqip-wrap once its photo has loaded) sets its
+   own `transition`, which would otherwise cancel this one, so the photos would just swap. */
+@media (prefers-reduced-motion: no-preference) {
+  .frame.page-fade-enter-active,
+  .frame.page-fade-leave-active {
+    transition: opacity var(--fade-viewer) ease;
+  }
 }
 
 .frame img {

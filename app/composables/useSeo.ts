@@ -26,7 +26,16 @@ export function useSeo(seo: MaybeRefOrGetter<Seo | null | undefined>, options: M
   const yoastTitle = computed(() => (isHome.value ? null : s.value?.headTitle || null))
   const title = computed(() => yoastTitle.value || (isHome.value || !s.value?.title ? SITE_NAME : s.value.title))
   const fullTitle = computed(() => (yoastTitle.value || title.value === SITE_NAME ? title.value : `${title.value} | ${SITE_NAME}`))
-  const description = computed(() => (s.value?.description || DEFAULT_DESCRIPTION).slice(0, 300))
+  // A page with no text (e.g. Images) would otherwise be described by its own title.
+  const description = computed(() => {
+    const d = s.value?.description?.trim()
+    return (d && d.toLowerCase() !== (s.value?.title ?? '').trim().toLowerCase() ? d : DEFAULT_DESCRIPTION).slice(0, 300)
+  })
+  // Yoast's social title is its title pattern unless an editor wrote one; Home is just the name.
+  const ogTitle = computed(() => {
+    const t = s.value?.ogTitle
+    return t && !(isHome.value && t === s.value?.headTitle) ? t : fullTitle.value
+  })
   const canonical = computed(() => `${SITE_URL}${o.value.path}`)
 
   useHead({
@@ -38,7 +47,7 @@ export function useSeo(seo: MaybeRefOrGetter<Seo | null | undefined>, options: M
     title,
     description,
     robots: () => (s.value?.noindex ? 'noindex, follow' : undefined),
-    ogTitle: () => s.value?.ogTitle || fullTitle.value,
+    ogTitle,
     ogDescription: () => s.value?.ogDescription || description.value,
     ogUrl: canonical,
     ogType: () => o.value.type ?? 'website',

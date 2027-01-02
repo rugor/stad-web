@@ -40,6 +40,7 @@
   --fade-page: 0.35s;
   --fade-photo: 0.5s;
   --fade-filter: 0.25s; /* Posts list when a category filter changes */
+  --fade-viewer: 0.2s; /* image viewer: each half of the change from one photo to the next */
   --menu-slide: 0.35s;
   --menu-width: 240px;
   --header-h: 5rem;

@@ -97,19 +97,18 @@ const year = new Date().getFullYear()
             <SocialLinks class="text-white/80 [&_a:hover]:text-white" />
             <ContactEmail footer class="text-white/80" />
           </div>
-          <nav aria-labelledby="footer-pages">
-            <h2 id="footer-pages" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">Pages</h2>
+          <!-- No headings (owner): the two lists speak for themselves; named for screen readers. -->
+          <nav aria-label="Pages">
             <ul class="space-y-2">
               <li v-for="item in settings.menu" :key="item.to">
-                <NuxtLink :to="item.to" class="text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
+                <NuxtLink :to="item.to" class="font-display tracking-wide text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
               </li>
             </ul>
           </nav>
-          <nav v-if="settings.footer.length" aria-labelledby="footer-more">
-            <h2 id="footer-more" class="mb-3 font-display text-xs tracking-wider text-white/60 uppercase">More</h2>
+          <nav v-if="settings.footer.length" aria-label="More">
             <ul class="space-y-2">
               <li v-for="item in settings.footer" :key="item.to">
-                <NuxtLink :to="item.to" class="text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
+                <NuxtLink :to="item.to" class="font-display tracking-wide text-white/80 underline-offset-4 hover:text-white hover:underline">{{ item.label }}</NuxtLink>
               </li>
             </ul>
           </nav>
