@@ -48,9 +48,9 @@ onBeforeUnmount(() => {
   <figure class="properties-map">
     <div ref="el" class="h-72 w-full border border-ink/15 bg-glass md:h-96" role="region" :aria-label="`Map: ${caption}`" />
     <figcaption class="mt-2 space-y-1">
-      <!-- The key: a dashed orange line like the outline, so nothing covers the map's labels. -->
+      <!-- The key: a small dashed orange box like the outline (sides a multiple of the dash, offset so a dash wraps each corner), so nothing covers the map's labels. -->
       <span v-if="label" class="map-label flex items-center gap-2 font-display text-sm text-ink">
-        <svg width="32" height="10" viewBox="0 0 32 10" aria-hidden="true" class="shrink-0"><line x1="0" y1="5" x2="32" y2="5" stroke="#bd3710" stroke-width="3" stroke-dasharray="8 6" /></svg>
+        <svg width="33" height="23" viewBox="0 0 33 23" aria-hidden="true" class="shrink-0"><rect x="1.5" y="1.5" width="30" height="20" fill="#bd3710" fill-opacity="0.08" stroke="#bd3710" stroke-width="3" stroke-dasharray="6 4" stroke-dashoffset="3" /></svg>
         {{ label }}
       </span>
       <span class="block text-sm text-muted-foreground">{{ caption }}</span>

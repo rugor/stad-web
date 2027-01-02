@@ -15,11 +15,12 @@ defineProps<{ page: PageDetail }>()
         <h1 class="text-4xl uppercase md:text-6xl">{{ page.title }}</h1>
       </div>
     </section>
-    <!-- The text column starts at the title's (and the logo's) left edge. -->
-    <div class="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
-      <div class="max-w-3xl space-y-12">
-        <BuildingsMap v-if="page.showMap" />
-        <ContentHtml v-if="page.contentHtml.trim()" :html="page.contentHtml" />
+    <!-- On the header's grid: the map, the text and the photo grids all from the logo's left edge
+         to the search button's right edge. -->
+    <div class="mx-auto max-w-6xl space-y-12 px-4 py-10 md:px-8 md:py-16">
+      <BuildingsMap v-if="page.showMap" />
+      <div v-if="page.contentHtml.trim()">
+        <ContentHtml :html="page.contentHtml" />
       </div>
     </div>
     <!-- The page's image grid (Image rows), on the header's grid: from the logo's left edge to the

@@ -17,9 +17,9 @@ const { data: settings } = await useSettings()
         <h1 class="text-4xl uppercase md:text-6xl">{{ page.title }}</h1>
       </div>
     </section>
-    <!-- The text column starts at the title's (and the logo's) left edge. -->
+    <!-- On the header's grid: from the logo's left edge to the search button's right edge. -->
     <div class="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-16">
-      <div class="max-w-3xl space-y-12">
+      <div class="space-y-12">
       <ContentHtml v-if="page.contentHtml.trim()" :html="page.contentHtml" />
       <ul v-if="page.links.length" class="grid gap-4 sm:grid-cols-2">
         <li v-for="l in page.links" :key="l.url + l.label">
